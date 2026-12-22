@@ -21,13 +21,14 @@
   <a href="#how-it-works"><b>How it works</b></a> ·
   <a href="#team-sharing-through-github"><b>Team sharing</b></a> ·
   <a href="#features"><b>Features</b></a> ·
+  <a href="#checks-and-saved-values"><b>Checks</b></a> ·
   <a href="#the-http-file-format"><b>File format</b></a> ·
   <a href="#rico-the-command-line"><b>Command line</b></a> ·
   <a href="docs/ARCHITECTURE.md"><b>Architecture</b></a>
 </p>
 
 <p align="center">
-  <img src="docs/media/screenshot-main.png" alt="Ricochet sending a POST request with a JSON body; the response shows 201 Created" width="100%">
+  <img src="docs/media/screenshot-main.png" alt="Ricochet sending a POST request with a JSON body; the response shows 201 Created and 4 of 4 checks passing" width="100%">
 </p>
 
 ---
@@ -101,8 +102,8 @@ Sharing works with any Git host (GitHub, GitLab, Bitbucket, your own server), be
   <tr>
     <td valign="top">
       <img src="docs/media/icons/import.svg" width="44" alt=""><br>
-      <b>Paste a curl command</b><br>
-      <sub>Paste curl from browser dev tools or API docs into the URL bar and it becomes a request. Copy any request back out as curl.</sub>
+      <b>Import anything</b><br>
+      <sub>Postman collections and environments, OpenAPI and Swagger specs, or a curl command pasted into the URL bar.</sub>
     </td>
     <td valign="top">
       <img src="docs/media/icons/braces.svg" width="44" alt=""><br>
@@ -111,8 +112,8 @@ Sharing works with any Git host (GitHub, GitLab, Bitbucket, your own server), be
     </td>
     <td valign="top">
       <img src="docs/media/icons/terminal.svg" width="44" alt=""><br>
-      <b>A command line too</b><br>
-      <sub><code>rico</code> sends the same files from a terminal or CI and fails the build on a 4xx or 5xx.</sub>
+      <b>Checks and a runner</b><br>
+      <sub>Write <code>status == 201</code> or <code>$.id exists</code> under a request, run a whole folder, and get JUnit for CI from <code>rico</code>.</sub>
     </td>
   </tr>
   <tr>
@@ -123,8 +124,8 @@ Sharing works with any Git host (GitHub, GitLab, Bitbucket, your own server), be
     </td>
     <td valign="top">
       <img src="docs/media/icons/history.svg" width="44" alt=""><br>
-      <b>History</b><br>
-      <sub>Every request you send, with status and timing, kept on your computer only.</sub>
+      <b>Chained requests</b><br>
+      <sub><code>set token = $.access_token</code> saves a value from one response, and every later request can use <code>{{token}}</code>.</sub>
     </td>
     <td valign="top">
       <img src="docs/media/icons/fast.svg" width="44" alt=""><br>
@@ -134,10 +135,68 @@ Sharing works with any Git host (GitHub, GitLab, Bitbucket, your own server), be
   </tr>
 </table>
 
-Also in the box: query params that stay in step with the URL, headers you can switch off without deleting,
+Also in the box: code for any request in curl, JavaScript, Python, Go or HTTPie, a local history of every
+request you send with status and timing, query params that stay in step with the URL, headers you can switch off without deleting,
 quick-add headers (JSON, Bearer token), dynamic values (`{{$uuid}}`, `{{$timestamp}}`, `{{$isoTimestamp}}`,
 `{{$randomInt}}`), a warning before you send a request with a variable that has no value, notes on each request
 for your team, tabs, a filterable sidebar with folders, and keyboard shortcuts for everything you do often.
+
+## Checks and saved values
+
+<p align="center">
+  <img src="docs/media/chaining.svg" alt="Get access token returns a token; three checks pass; set token = $.access_token saves it; Create payment sends it as Bearer {{token}}" width="100%">
+</p>
+
+Open a request's **Checks** tab and write what a good response looks like, one check per line. Ricochet runs them
+after every send and shows each one passing or failing, with what the response actually had. Lines that start
+with `set` save a value from the response, so a login request can hand its token to every request after it.
+
+```text
+status == 201
+time < 500
+$.status == succeeded
+$.items.length > 0
+$.data[0].email contains @
+header content-type contains json
+$.error !exists
+set paymentId = $.id
+```
+
+- **Targets:** `status`, `time` (ms), `size` (bytes), `body`, `header <Name>`, or a JSON path such as `$.data[0].id`, `$["odd key"]`, `$.items[-1]` or `$.items.length`.
+- **Operators:** `==`, `!=`, `>`, `>=`, `<`, `<=`, `contains`, `!contains`, `exists`, `!exists`. Values can use `{{variables}}`.
+- **Saved values** are kept on your computer only (in `.ricochet/saved/`, per environment) and win over environment values. The **Variables** window lists them and has a **Clear** button; `rico forget` does the same.
+
+<p align="center">
+  <img src="docs/media/screenshot-checks.png" alt="The Checks tab on Create payment: three checks pass, $.amount == 49900 fails with got 59900, and paymentId is saved for later requests" width="100%">
+</p>
+
+### Run a folder
+
+<p align="center">
+  <img src="docs/media/runner.svg" alt="The runner sends six requests in order and ticks each one; the same run in a terminal prints PASS and FAIL lines and exits with code 1" width="100%">
+</p>
+
+Right-click a folder and choose **Run folder**, or press **Run all** under the sidebar. Requests go in sidebar order,
+saved values pass from one to the next, and you get a pass or fail for each one. A request with no checks passes on
+any status below 400. Click a result to open that request with its response. In a terminal or CI,
+`rico run <folder> --junit report.xml` does the same and exits with code 1 if anything failed.
+
+<p align="center">
+  <img src="docs/media/screenshot-runner.png" alt="The runner window: five of six requests passed, Create payment failed on $.amount" width="100%">
+</p>
+
+### Import from Postman or OpenAPI
+
+<p align="center">
+  <img src="docs/media/import.svg" alt="A Postman collection, a Postman environment or an OpenAPI spec go through Import and come out as a folder of .http files" width="100%">
+</p>
+
+Press **Import** under the sidebar (or `rico import <file>`) and pick a Postman collection (v2.0 or v2.1), a Postman
+environment, or an OpenAPI 3 or Swagger 2 spec in JSON or YAML. Ricochet writes a folder of `.http` files:
+
+- **Postman:** folders, headers, Bearer, API key and Basic auth, raw, form and GraphQL bodies, and collection variables.
+- **OpenAPI:** one folder per tag, `{param}` paths as `{{param}}`, required query parameters (with the spec's example when it has one), example JSON bodies built from schemas, a `status == 2xx` check on each request, and `baseUrl` from `servers`.
+- Variables are added to your environments, and values you already have are never overwritten.
 
 ## The .http file format
 
@@ -148,6 +207,8 @@ for your team, tabs, a filterable sidebar with folders, and keyboard shortcuts f
 ```http
 # @name Create payment
 # @description Charges a customer once
+# @expect status == 201
+# @set paymentId = $.id
 POST {{baseUrl}}/v1/payments
 Content-Type: application/json
 Authorization: Bearer {{token}}
@@ -160,6 +221,7 @@ Authorization: Bearer {{token}}
 ```
 
 - The first line that looks like `METHOD URL` is the request. A bare URL means `GET`.
+- `# @expect` lines are checks and `# @set` lines save values, as above. Other tools that read `.http` files treat them as comments.
 - Header lines follow it; `# @off` keeps a header in the file without sending it.
 - Everything after the first blank line is the body, sent exactly as written.
 - Ricochet writes one request per file, which keeps diffs small and merge conflicts rare. It also reads files with several requests separated by `###` lines (for now Ricochet uses the first one), and `@name = value` variables at the top of a file, which act as defaults that environments can override.
@@ -188,7 +250,7 @@ payments-api/
 </p>
 
 Use `{{name}}` anywhere: URL, headers or body. Values come from the environment picked in the top bar, layered in
-this order (later wins): `global.env`, `global.local.env`, `<env>.env`, `<env>.local.env`. Keep placeholder
+this order (later wins): `global.env`, `global.local.env`, `<env>.env`, `<env>.local.env`, then values saved from responses with `set`. Keep placeholder
 values like `token=CHANGE_ME` in the shared file and put the real ones in the `.local.env` file, which Ricochet's
 **Variables** window edits side by side.
 
@@ -206,11 +268,22 @@ POST http://localhost:8080/v1/payments  201 Created  42 ms  248 B
   "status": "succeeded",
   ...
 }
-$ rico run customers --env staging    # every request in a folder; exit 1 on any 4xx/5xx
+$ rico run payments --env dev         # every request in a folder, with checks; exit 1 on any failure
+FAIL  POST    Create payment            201 Created  41 ms  248 B
+      ✓ status == 201
+      ✗ $.amount == 49900  got 59900
+      saved paymentId = pay_c6589a8894
+PASS  POST    Refund payment            201 Created  41 ms  195 B
+
+1 of 2 passed  ·  1 failed  ·  82 ms
+$ rico run --junit report.xml         # the whole workspace, with a JUnit report for CI
+$ rico code "Create payment" -l python  # code in curl, javascript, python, go or httpie
 $ rico curl "Create payment"          # print as a curl command, variables filled in
+$ rico import postman_collection.json # Postman collection or environment, OpenAPI or Swagger
 $ rico import "curl https://api.example.com/v1/me -H 'Accept: application/json'"
 $ rico status                         # what you haven't shared, what's new from the team
 $ rico sync -m "Add refund request"   # commit, pull, push
+$ rico forget                         # clear values saved from responses
 ```
 
 <details>
@@ -218,10 +291,12 @@ $ rico sync -m "Add refund request"   # commit, pull, push
 
 ```yaml
 - name: Smoke-test the API
-  run: rico run smoke --env staging
+  run: rico run smoke --env staging --junit rico-report.xml
   env:
     NO_COLOR: "1"
 ```
+
+The JUnit file works with any test-report action, so each request shows up as a test.
 
 Put CI secrets in `environments/staging.local.env` in a step before this one (for example from `${{ secrets.API_TOKEN }}`).
 </details>
@@ -243,7 +318,7 @@ Pick one from the palette button at the top right. Ember is the default.
 | New request | <kbd>⌘</kbd> <kbd>N</kbd> | <kbd>Ctrl</kbd> <kbd>N</kbd> |
 | Close tab | <kbd>⌘</kbd> <kbd>W</kbd> | <kbd>Ctrl</kbd> <kbd>W</kbd> |
 | Jump to the URL | <kbd>⌘</kbd> <kbd>L</kbd> | <kbd>Ctrl</kbd> <kbd>L</kbd> |
-| Import curl | <kbd>⌘</kbd> <kbd>I</kbd> | <kbd>Ctrl</kbd> <kbd>I</kbd> |
+| Paste a curl command | <kbd>⌘</kbd> <kbd>I</kbd> | <kbd>Ctrl</kbd> <kbd>I</kbd> |
 | Share with team | <kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>S</kbd> | <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd> |
 | Open folder | <kbd>⌘</kbd> <kbd>O</kbd> | <kbd>Ctrl</kbd> <kbd>O</kbd> |
 | Close menus and dialogs | <kbd>Esc</kbd> | <kbd>Esc</kbd> |
@@ -290,7 +365,7 @@ $ sudo apt install pkg-config clang libxkbcommon-dev libxkbcommon-x11-dev libway
 
 | Crate | What it does |
 | --- | --- |
-| [`ricochet-core`](crates/ricochet-core) | The `.http` parser and writer, environments, sending requests, curl import and export, workspaces and Git sync. No UI. |
+| [`ricochet-core`](crates/ricochet-core) | The `.http` parser and writer, environments, sending requests, checks and saved values, the runner, Postman and OpenAPI import, code snippets, workspaces and Git sync. No UI. |
 | [`ricochet-app`](crates/ricochet-app) | The desktop app, built with GPUI. |
 | [`ricochet-cli`](crates/ricochet-cli) | `rico`, the command line. |
 
@@ -308,12 +383,11 @@ More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ## Roadmap
 
 - GraphQL and WebSocket requests
-- Response checks (status, JSON paths) that `rico run` can enforce
 - OAuth 2.0 sign-in helper for tokens
 - A side-by-side merge view when two people change the same request
 - Editing every request in a multi-request file
 - Signed and notarized builds
-- Code snippets beyond curl (fetch, Python, Go)
+- Export to Postman and OpenAPI
 
 ## License
 

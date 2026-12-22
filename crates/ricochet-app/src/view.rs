@@ -7,6 +7,7 @@ use gpui::{
     FontWeight, Hsla, MouseButton, Rgba, SharedString, Stateful, Window,
 };
 use ricochet_core::model::{format_size, METHODS};
+use ricochet_core::snippets::Lang;
 use ricochet_core::{sync, Node};
 
 use crate::actions::*;
@@ -597,12 +598,18 @@ impl Ricochet {
                         .border_t_1()
                         .border_color(t.border)
                         .child(
-                            button("import-curl", "Import curl", t)
+                            button("import", "Import", t)
                                 .flex_1()
                                 .justify_center()
-                                .on_click(cx.listener(|this, _, window, cx| {
-                                    this.show_import_curl(window, cx)
-                                })),
+                                .on_click(
+                                    cx.listener(|this, _, window, cx| this.show_import(window, cx)),
+                                ),
+                        )
+                        .child(
+                            button("run-all", "Run all", t)
+                                .flex_1()
+                                .justify_center()
+                                .on_click(cx.listener(|this, _, _, cx| this.run_folder(None, cx))),
                         )
                         .child(
                             button("edit-env", "Variables", t)
@@ -1397,6 +1404,7 @@ impl Ricochet {
             ReqTab::Params => self.render_rows(true, t, window, cx).into_any_element(),
             ReqTab::Headers => self.render_rows(false, t, window, cx).into_any_element(),
             ReqTab::Body => self.render_body(t, window, cx).into_any_element(),
+            ReqTab::Checks => self.render_checks_editor(t, window, cx).into_any_element(),
             ReqTab::Docs => div()
                 .p(px(14.))
                 .child(
@@ -1640,6 +1648,18 @@ impl Ricochet {
                         })),
                     )
                     .child(
+                        tab_button(
+                            "rt-checks",
+                            count_label("Checks", tab.draft.expects.len() + tab.draft.sets.len()),
+                            self.req_tab == ReqTab::Checks,
+                            t,
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.req_tab = ReqTab::Checks;
+                            cx.notify()
+                        })),
+                    )
+                    .child(
                         tab_button("rt-docs", "Notes".into(), self.req_tab == ReqTab::Docs, t)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.req_tab = ReqTab::Docs;
@@ -1654,6 +1674,82 @@ impl Ricochet {
                     .min_h_0()
                     .overflow_y_scroll()
                     .child(editor),
+            )
+    }
+
+    /// The Checks tab: what to expect from the response, and values to save for later requests.
+    fn render_checks_editor(
+        &self,
+        t: &Theme,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let focused = self.checks_input.read(cx).is_focused(window);
+        let examples: [(&str, &str); 6] = [
+            ("status == 200", "Status code"),
+            ("time < 500", "Took under 500 ms"),
+            ("$.data[0].id exists", "A JSON value is there"),
+            ("$.items.length > 0", "A list isn't empty"),
+            ("header content-type contains json", "A header"),
+            ("set token = $.access_token", "Save a value as {{token}}"),
+        ];
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .p(px(14.))
+            .child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(t.text_muted)
+                    .child("One check per line. Ricochet runs them after every send, and lines starting with set save a value from the response for the next requests."),
+            )
+            .child(
+                div()
+                    .p(px(10.))
+                    .rounded(px(6.))
+                    .bg(t.raised)
+                    .border_1()
+                    .border_color(if focused { t.accent } else { t.border })
+                    .child(self.checks_input.clone()),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .gap(px(6.))
+                    .children(examples.iter().enumerate().map(|(ix, (code, label))| {
+                        let code = code.to_string();
+                        div()
+                            .id(("check-example", ix))
+                            .flex()
+                            .items_center()
+                            .gap(px(6.))
+                            .px(px(8.))
+                            .py(px(4.))
+                            .rounded(px(5.))
+                            .border_1()
+                            .border_color(t.border)
+                            .bg(t.panel)
+                            .cursor_pointer()
+                            .hover(|s| s.border_color(t.accent))
+                            .child(
+                                div()
+                                    .font_family(mono_font_family())
+                                    .text_size(px(11.5))
+                                    .text_color(t.text)
+                                    .child(code.clone()),
+                            )
+                            .child(
+                                div()
+                                    .text_size(px(11.))
+                                    .text_color(t.text_faint)
+                                    .child(label.to_string()),
+                            )
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.add_check_line(&code, cx);
+                            }))
+                    })),
             )
     }
 
@@ -1956,7 +2052,10 @@ impl Ricochet {
             Some(Ok(r)) => {
                 let status_c = t.status_color(r.status);
                 let body_text = self.response_view.read(cx).text().to_string();
-                let curl_text = self.curl_view.read(cx).text().to_string();
+                let code_text = self.code_view.read(cx).text().to_string();
+                let code_lang = self.code_lang;
+                let n_checks = tab.checks.len();
+                let n_passed = tab.checks.iter().filter(|c| c.passed).count();
                 let tabs = div()
                     .flex()
                     .items_center()
@@ -1983,9 +2082,27 @@ impl Ricochet {
                         })),
                     )
                     .child(
-                        tab_button("rs-curl", "curl".into(), self.resp_tab == RespTab::Curl, t)
+                        tab_button(
+                            "rs-checks",
+                            if n_checks == 0 && tab.captured.is_empty() {
+                                "Checks".into()
+                            } else if n_checks == 0 {
+                                format!("Saved {}", tab.captured.len())
+                            } else {
+                                format!("Checks {n_passed}/{n_checks}")
+                            },
+                            self.resp_tab == RespTab::Checks,
+                            t,
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.resp_tab = RespTab::Checks;
+                            cx.notify()
+                        })),
+                    )
+                    .child(
+                        tab_button("rs-code", "Code".into(), self.resp_tab == RespTab::Code, t)
                             .on_click(cx.listener(|this, _, _, cx| {
-                                this.resp_tab = RespTab::Curl;
+                                this.resp_tab = RespTab::Code;
                                 this.refresh_curl(cx);
                                 cx.notify()
                             })),
@@ -1996,18 +2113,15 @@ impl Ricochet {
                             .child(icon("copy", 14., t.text_muted))
                             .on_click(cx.listener(move |this, _, _, cx| {
                                 let text = match this.resp_tab {
-                                    RespTab::Curl => curl_text.clone(),
+                                    RespTab::Code => code_text.clone(),
                                     _ => body_text.clone(),
                                 };
-                                this.copy_text(
-                                    text,
-                                    if this.resp_tab == RespTab::Curl {
-                                        "curl command"
-                                    } else {
-                                        "Response"
-                                    },
-                                    cx,
-                                )
+                                let what = if this.resp_tab == RespTab::Code {
+                                    format!("{} code", code_lang.name())
+                                } else {
+                                    "Response".into()
+                                };
+                                this.copy_text(text, &what, cx)
                             })),
                     );
                 let content: AnyElement = match self.resp_tab {
@@ -2016,11 +2130,52 @@ impl Ricochet {
                         .text_size(px(12.5))
                         .child(self.response_view.clone())
                         .into_any_element(),
-                    RespTab::Curl => div()
-                        .p(px(14.))
-                        .text_size(px(12.5))
-                        .child(self.curl_view.clone())
+                    RespTab::Code => div()
+                        .flex()
+                        .flex_col()
+                        .child(
+                            div()
+                                .flex()
+                                .flex_wrap()
+                                .gap(px(6.))
+                                .px(px(14.))
+                                .pt(px(12.))
+                                .children(Lang::ALL.iter().enumerate().map(|(ix, lang)| {
+                                    let lang = *lang;
+                                    let on = lang == code_lang;
+                                    div()
+                                        .id(("code-lang", ix))
+                                        .px(px(10.))
+                                        .py(px(3.))
+                                        .rounded(px(12.))
+                                        .text_size(px(11.5))
+                                        .cursor_pointer()
+                                        .border_1()
+                                        .border_color(if on { t.accent } else { t.border })
+                                        .bg(if on {
+                                            Rgba {
+                                                a: 0.14,
+                                                ..t.accent
+                                            }
+                                        } else {
+                                            t.panel
+                                        })
+                                        .text_color(if on { t.accent } else { t.text_muted })
+                                        .hover(|s| s.border_color(t.accent))
+                                        .child(lang.name())
+                                        .on_click(cx.listener(move |this, _, _, cx| {
+                                            this.set_code_lang(lang, cx)
+                                        }))
+                                })),
+                        )
+                        .child(
+                            div()
+                                .p(px(14.))
+                                .text_size(px(12.5))
+                                .child(self.code_view.clone()),
+                        )
                         .into_any_element(),
+                    RespTab::Checks => self.render_check_results(tab, t, cx).into_any_element(),
                     RespTab::Headers => div()
                         .p(px(14.))
                         .flex()
@@ -2074,6 +2229,32 @@ impl Ricochet {
                                 .text_size(px(12.))
                                 .child(format!("{} {}", r.status, r.status_text)),
                         )
+                        .when(n_checks > 0, |d| {
+                            let all = n_passed == n_checks;
+                            let c = if all { t.success } else { t.danger };
+                            d.child(
+                                div()
+                                    .id("checks-pill")
+                                    .flex_none()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(5.))
+                                    .px(px(8.))
+                                    .py(px(2.))
+                                    .rounded(px(5.))
+                                    .cursor_pointer()
+                                    .bg(Rgba { a: 0.14, ..c })
+                                    .text_color(c)
+                                    .text_size(px(11.5))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(icon(if all { "check" } else { "x" }, 12., c))
+                                    .child(format!("{n_passed}/{n_checks} checks"))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.resp_tab = RespTab::Checks;
+                                        cx.notify()
+                                    })),
+                            )
+                        })
                         .child(stat("clock", format!("{} ms", r.elapsed_ms), t).flex_none())
                         .child(stat("file", format_size(r.size_bytes), t).flex_none())
                         .child(div().flex_1())
@@ -2100,6 +2281,146 @@ impl Ricochet {
                 )
             }
         }
+    }
+
+    fn render_check_results(
+        &self,
+        tab: &Tab,
+        t: &Theme,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
+        let has_any = !tab.checks.is_empty() || !tab.captured.is_empty();
+        div()
+            .p(px(14.))
+            .flex()
+            .flex_col()
+            .gap(px(6.))
+            .when(!has_any, |d| {
+                d.child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .items_start()
+                        .gap(px(8.))
+                        .py(px(10.))
+                        .text_size(px(12.5))
+                        .text_color(t.text_muted)
+                        .child("This request has no checks yet. Add lines like status == 200 or $.id exists in the request's Checks tab, and they run on every send.")
+                        .child(
+                            ghost("goto-checks", t)
+                                .px(px(10.))
+                                .py(px(4.))
+                                .border_1()
+                                .border_color(t.border)
+                                .text_color(t.text)
+                                .child("Add checks")
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.req_tab = ReqTab::Checks;
+                                    cx.notify()
+                                })),
+                        ),
+                )
+            })
+            .children(tab.checks.iter().map(|c| {
+                let col = if c.passed { t.success } else { t.danger };
+                div()
+                    .flex()
+                    .items_start()
+                    .gap(px(10.))
+                    .px(px(10.))
+                    .py(px(7.))
+                    .rounded(px(6.))
+                    .bg(t.raised)
+                    .border_1()
+                    .border_color(t.border)
+                    .child(
+                        div()
+                            .mt(px(2.))
+                            .size(px(16.))
+                            .flex_none()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .rounded_full()
+                            .bg(Rgba { a: 0.16, ..col })
+                            .child(icon(if c.passed { "check" } else { "x" }, 10., col)),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .flex_col()
+                            .gap(px(2.))
+                            .child(
+                                div()
+                                    .font_family(mono_font_family())
+                                    .text_size(px(12.))
+                                    .text_color(t.text)
+                                    .child(c.check.clone()),
+                            )
+                            .when_some(
+                                if c.passed {
+                                    None
+                                } else {
+                                    Some(c.message.clone().unwrap_or_else(|| {
+                                        format!("Got {}", c.actual)
+                                    }))
+                                },
+                                |d, m| {
+                                    d.child(
+                                        div()
+                                            .text_size(px(11.5))
+                                            .text_color(t.danger)
+                                            .child(m),
+                                    )
+                                },
+                            ),
+                    )
+                    .child(
+                        div()
+                            .flex_none()
+                            .max_w(px(220.))
+                            .truncate()
+                            .font_family(mono_font_family())
+                            .text_size(px(11.))
+                            .text_color(t.text_faint)
+                            .child(c.actual.clone()),
+                    )
+            }))
+            .when(!tab.captured.is_empty(), |d| {
+                d.child(
+                    div()
+                        .pt(px(8.))
+                        .text_size(px(11.))
+                        .text_color(t.text_faint)
+                        .child("SAVED FOR LATER REQUESTS"),
+                )
+                .children(tab.captured.iter().map(|(k, v)| {
+                    let (val, col) = match v {
+                        Ok(v) => (v.clone(), t.text_muted),
+                        Err(e) => (e.clone(), t.danger),
+                    };
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(10.))
+                        .px(px(10.))
+                        .py(px(6.))
+                        .rounded(px(6.))
+                        .border_1()
+                        .border_color(t.border)
+                        .font_family(mono_font_family())
+                        .text_size(px(12.))
+                        .child(
+                            div()
+                                .flex_none()
+                                .text_color(t.accent)
+                                .child(format!("{{{{{k}}}}}")),
+                        )
+                        .child(div().flex_1().min_w_0().truncate().text_color(col).child(val))
+                }))
+            })
     }
 
     // ----- status bar -----
@@ -2305,6 +2626,24 @@ impl Ricochet {
                             cx.listener(|this, _, window, cx| this.show_join_team(window, cx)),
                         ),
                     )
+                    .when(self.workspace.is_some(), |l| {
+                        l.child(
+                            item(
+                                "ws-import".into(),
+                                "Import Postman or OpenAPI…".into(),
+                                false,
+                            )
+                            .on_click(
+                                cx.listener(|this, _, window, cx| this.show_import(window, cx)),
+                            ),
+                        )
+                        .child(
+                            item("ws-curl".into(), "Import a curl command…".into(), false)
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    this.show_import_curl(window, cx)
+                                })),
+                        )
+                    })
                     .child(
                         item("ws-sample".into(), "Open a sample workspace".into(), false).on_click(
                             cx.listener(|this, _, _, cx| {
@@ -2353,7 +2692,13 @@ impl Ricochet {
                 if *is_folder {
                     let p1 = p.clone();
                     let p2 = p.clone();
+                    let p3 = p.clone();
                     list = list
+                        .child(item("ti-run".into(), "Run folder".into(), false).on_click(
+                            cx.listener(move |this, _, _, cx| {
+                                this.run_folder(Some(p3.clone()), cx)
+                            }),
+                        ))
                         .child(
                             item("ti-new".into(), "New request here".into(), false).on_click(
                                 cx.listener(move |this, _, _, cx| {
@@ -2495,6 +2840,11 @@ impl Ricochet {
                 .child(field(t, f).py(px(6.)).child(input))
         };
 
+        let saved = if matches!(dialog, Dialog::Environment { .. }) {
+            self.saved_values()
+        } else {
+            Vec::new()
+        };
         let content = match dialog {
             Dialog::ImportCurl { input, error } => box_("Import a curl command", 620.)
                 .child(hint("Paste a curl command from your browser's dev tools, the API docs or a teammate."))
@@ -2556,7 +2906,68 @@ impl Ricochet {
                         .child(div().p(px(8.)).rounded(px(6.)).bg(t.raised).border_1().border_color(if local.read(cx).is_focused(window) { t.accent } else { t.border_strong }).text_size(px(12.5)).child(local.clone())),
                 )
                 .child(hint("Private values win over shared ones, so keep CHANGE_ME in the shared file and your real token here."))
+                .when(!saved.is_empty(), |d| {
+                    d.child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(5.))
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_center()
+                                    .gap(px(6.))
+                                    .text_size(px(11.5))
+                                    .text_color(t.text_muted)
+                                    .child(icon("zap", 12., t.text_muted))
+                                    .child("Saved from responses (set lines in Checks)  ·  this computer only")
+                                    .child(div().flex_1())
+                                    .child(
+                                        ghost("clear-saved", t)
+                                            .px(px(8.))
+                                            .h(px(22.))
+                                            .text_size(px(11.5))
+                                            .text_color(t.text_muted)
+                                            .child("Clear")
+                                            .on_click(cx.listener(|this, _, _, cx| this.clear_saved_values(cx))),
+                                    ),
+                            )
+                            .child(
+                                div()
+                                    .id("saved-values")
+                                    .max_h(px(120.))
+                                    .overflow_y_scroll()
+                                    .p(px(8.))
+                                    .rounded(px(6.))
+                                    .bg(t.raised)
+                                    .border_1()
+                                    .border_color(t.border)
+                                    .font_family(mono_font_family())
+                                    .text_size(px(12.))
+                                    .children(saved.iter().map(|(k, v)| {
+                                        div()
+                                            .flex()
+                                            .gap(px(8.))
+                                            .child(div().flex_none().text_color(t.accent).child(k.clone()))
+                                            .child(div().min_w_0().truncate().text_color(t.text_muted).child(v.clone()))
+                                    })),
+                            ),
+                    )
+                })
                 .child(actions("Save", false, cx)),
+            Dialog::Import { input, error } => box_("Import requests", 620.)
+                .child(hint("Bring in a Postman collection or environment, or an OpenAPI or Swagger spec (JSON or YAML). Requests land in a new folder, and variables go into your environments without changing values you already have."))
+                .child(labelled("File", input.clone(), window, cx))
+                .children(err(error))
+                .child(
+                    div()
+                        .flex()
+                        .gap(px(8.))
+                        .child(button("browse", "Browse…", t).on_click(cx.listener(|this, _, _, cx| this.browse_import_file(cx))))
+                        .child(button("curl", "Paste a curl command instead", t).on_click(cx.listener(|this, _, window, cx| this.show_import_curl(window, cx)))),
+                )
+                .child(actions("Import", false, cx)),
+            Dialog::Runner(v) => self.render_runner(v, box_(&format!("Run: {}", v.title), 680.), t, cx),
             Dialog::Shortcuts => {
                 let m = modifier();
                 let rows = [
@@ -2609,6 +3020,230 @@ impl Ricochet {
                 .child(content)
                 .into_any_element(),
         )
+    }
+
+    fn render_runner(
+        &self,
+        v: &RunnerView,
+        frame: Stateful<Div>,
+        t: &Theme,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let done = v.items.len();
+        let passed = v.items.iter().filter(|i| i.passed()).count();
+        let failed = done - passed;
+        let total_ms: u128 = v
+            .items
+            .iter()
+            .filter_map(|i| i.response.as_ref())
+            .map(|r| r.elapsed_ms)
+            .sum();
+        let frac = if v.total == 0 {
+            1.0
+        } else {
+            done as f32 / v.total as f32
+        };
+        let bar_c = if failed > 0 { t.danger } else { t.accent };
+        let env = self.env.clone().unwrap_or_else(|| "no environment".into());
+        let summary = if v.running {
+            format!(
+                "Sending {} of {}  ·  {env}",
+                (done + 1).min(v.total),
+                v.total
+            )
+        } else if failed == 0 {
+            format!("All {done} passed in {total_ms} ms  ·  {env}")
+        } else {
+            format!("{passed} of {done} passed, {failed} failed  ·  {total_ms} ms  ·  {env}")
+        };
+        frame
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(px(6.))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(8.))
+                            .text_size(px(12.5))
+                            .text_color(if !v.running && failed > 0 {
+                                t.danger
+                            } else if !v.running {
+                                t.success
+                            } else {
+                                t.text_muted
+                            })
+                            .when(!v.running, |d| {
+                                d.child(icon(
+                                    if failed == 0 { "check" } else { "x" },
+                                    13.,
+                                    if failed == 0 { t.success } else { t.danger },
+                                ))
+                            })
+                            .child(summary),
+                    )
+                    .child(
+                        div().h(px(6.)).w_full().rounded(px(3.)).bg(t.raised).child(
+                            div()
+                                .h_full()
+                                .w(gpui::relative(frac))
+                                .rounded(px(3.))
+                                .bg(bar_c),
+                        ),
+                    ),
+            )
+            .child(
+                div()
+                    .id("run-items")
+                    .max_h(px(380.))
+                    .overflow_y_scroll()
+                    .flex()
+                    .flex_col()
+                    .gap(px(4.))
+                    .children(v.items.iter().enumerate().map(|(ix, item)| {
+                        let ok = item.passed();
+                        let col = if ok { t.success } else { t.danger };
+                        let n_checks = item.checks.len();
+                        let n_ok = item.checks.iter().filter(|c| c.passed).count();
+                        let why = if let Some(e) = &item.error {
+                            Some(e.clone())
+                        } else {
+                            item.checks.iter().find(|c| !c.passed).map(|c| {
+                                format!(
+                                    "{}: {}",
+                                    c.check,
+                                    c.message
+                                        .clone()
+                                        .unwrap_or_else(|| format!("got {}", c.actual))
+                                )
+                            })
+                        };
+                        let status = item.response.as_ref().map(|r| r.status);
+                        let ms = item.response.as_ref().map(|r| r.elapsed_ms);
+                        div()
+                            .id(("run-item", ix))
+                            .flex()
+                            .items_start()
+                            .gap(px(10.))
+                            .px(px(10.))
+                            .py(px(7.))
+                            .rounded(px(6.))
+                            .bg(t.raised)
+                            .border_1()
+                            .border_color(t.border)
+                            .cursor_pointer()
+                            .hover(|s| s.border_color(t.border_strong))
+                            .child(
+                                div()
+                                    .mt(px(2.))
+                                    .size(px(16.))
+                                    .flex_none()
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .rounded_full()
+                                    .bg(Rgba { a: 0.16, ..col })
+                                    .child(icon(if ok { "check" } else { "x" }, 10., col)),
+                            )
+                            .child(method_badge(&item.method, t, 44.))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .flex()
+                                    .flex_col()
+                                    .gap(px(2.))
+                                    .child(
+                                        div()
+                                            .truncate()
+                                            .text_size(px(12.5))
+                                            .text_color(t.text)
+                                            .child(item.name.clone()),
+                                    )
+                                    .when_some(why, |d, w| {
+                                        d.child(
+                                            div().text_size(px(11.5)).text_color(t.danger).child(w),
+                                        )
+                                    }),
+                            )
+                            .when(n_checks > 0, |d| {
+                                d.child(
+                                    div()
+                                        .flex_none()
+                                        .text_size(px(11.))
+                                        .text_color(t.text_faint)
+                                        .child(format!("{n_ok}/{n_checks} checks")),
+                                )
+                            })
+                            .when_some(status, |d, s| {
+                                let c = t.status_color(s);
+                                d.child(
+                                    div()
+                                        .flex_none()
+                                        .font_family(mono_font_family())
+                                        .text_size(px(11.5))
+                                        .font_weight(FontWeight::BOLD)
+                                        .text_color(c)
+                                        .child(s.to_string()),
+                                )
+                            })
+                            .when_some(ms, |d, ms| {
+                                d.child(
+                                    div()
+                                        .flex_none()
+                                        .w(px(56.))
+                                        .text_right()
+                                        .text_size(px(11.))
+                                        .text_color(t.text_faint)
+                                        .child(format!("{ms} ms")),
+                                )
+                            })
+                            .on_click(cx.listener(move |this, _, _, cx| this.open_run_item(ix, cx)))
+                    }))
+                    .when(v.running && done < v.total, |d| {
+                        d.child(
+                            div()
+                                .px(px(10.))
+                                .py(px(7.))
+                                .rounded(px(6.))
+                                .border_1()
+                                .border_color(t.border)
+                                .text_size(px(12.))
+                                .text_color(t.text_faint)
+                                .child(format!("{} more to go…", v.total - done)),
+                        )
+                    }),
+            )
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(8.))
+                    .pt(px(4.))
+                    .child(
+                        div()
+                            .flex_1()
+                            .text_size(px(11.5))
+                            .text_color(t.text_faint)
+                            .child("Click a request to open it with its response."),
+                    )
+                    .child(
+                        button("close", if v.running { "Stop" } else { "Close" }, t).on_click(
+                            cx.listener(|this, _, _, cx| {
+                                this.dialog = None;
+                                cx.notify()
+                            }),
+                        ),
+                    )
+                    .when(!v.running, |d| {
+                        d.child(
+                            primary("rerun", "Run again", t)
+                                .on_click(cx.listener(|this, _, _, cx| this.rerun(cx))),
+                        )
+                    }),
+            )
     }
 
     fn render_toasts(&self, t: &Theme) -> impl IntoElement {

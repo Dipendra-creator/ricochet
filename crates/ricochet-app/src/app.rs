@@ -8,8 +8,13 @@ use gpui::{
     prelude::*, App, Context, Entity, FocusHandle, Focusable, Pixels, Point, Subscription, Task,
     Window,
 };
+use ricochet_core::checks::{self, CheckResult};
+use ricochet_core::runner::{self, RunItem};
+use ricochet_core::snippets::{self, Lang};
 use ricochet_core::sync::{self, Commit};
-use ricochet_core::{curl, env, exec, history, KeyValue, Node, Request, Response, Workspace};
+use ricochet_core::{
+    curl, env, exec, history, import, KeyValue, Node, Request, Response, Workspace,
+};
 
 use crate::state::{default_workspaces_dir, AppState};
 use crate::text_input::{Highlight, InputEvent, TextInput};
@@ -21,6 +26,10 @@ pub struct Tab {
     pub saved: Request,
     pub draft: Request,
     pub response: Option<Result<Response, String>>,
+    /// Results of the request's checks on the last response.
+    pub checks: Vec<CheckResult>,
+    /// Values saved from the last response (`# @set`), or why one couldn't be read.
+    pub captured: Vec<(String, Result<String, String>)>,
     pub sending: bool,
     pub last_edit: Option<(String, String)>,
     /// A teammate changed the file while you had unsaved edits.
@@ -86,7 +95,22 @@ pub enum Dialog {
         shared: Entity<TextInput>,
         local: Entity<TextInput>,
     },
+    Import {
+        input: Entity<TextInput>,
+        error: Option<String>,
+    },
+    Runner(RunnerView),
     Shortcuts,
+}
+
+/// The folder runner's live results.
+pub struct RunnerView {
+    pub title: String,
+    pub folder: Option<PathBuf>,
+    pub total: usize,
+    pub items: Vec<RunItem>,
+    pub running: bool,
+    pub run_id: u64,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -101,6 +125,7 @@ pub enum ReqTab {
     Params,
     Headers,
     Body,
+    Checks,
     Docs,
 }
 
@@ -108,7 +133,8 @@ pub enum ReqTab {
 pub enum RespTab {
     Body,
     Headers,
-    Curl,
+    Checks,
+    Code,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -154,7 +180,10 @@ pub struct Ricochet {
     pub body_input: Entity<TextInput>,
     pub docs_input: Entity<TextInput>,
     pub response_view: Entity<TextInput>,
-    pub curl_view: Entity<TextInput>,
+    pub checks_input: Entity<TextInput>,
+    pub code_view: Entity<TextInput>,
+    pub code_lang: Lang,
+    next_run_id: u64,
     pub filter_input: Entity<TextInput>,
     pub commit_input: Entity<TextInput>,
     pub remote_input: Entity<TextInput>,
@@ -207,7 +236,15 @@ impl Ricochet {
         let response_view = input(cx, |t| {
             t.multiline(1).mono().read_only().highlight(Highlight::Json)
         });
-        let curl_view = input(cx, |t| t.multiline(1).mono().read_only());
+        let code_view = input(cx, |t| t.multiline(1).mono().read_only());
+        let checks_input = input(cx, |t| {
+            t.placeholder(
+                "status == 200\n$.id exists\nheader content-type contains json\nset token = $.access_token",
+            )
+            .multiline(4)
+            .mono()
+            .highlight(Highlight::Vars)
+        });
         let filter_input = input(cx, |t| t.placeholder("Filter requests"));
         let commit_input = input(cx, |t| t.placeholder("What changed? (optional)"));
         let remote_input = input(cx, |t| {
@@ -229,7 +266,10 @@ impl Ricochet {
             body_input,
             docs_input,
             response_view,
-            curl_view,
+            checks_input,
+            code_view,
+            code_lang: Lang::Curl,
+            next_run_id: 1,
             filter_input,
             commit_input,
             remote_input,
@@ -291,6 +331,14 @@ impl Ricochet {
                 if matches!(e, InputEvent::Changed) {
                     let v = this.docs_input.read(cx).text().to_string();
                     this.with_draft(cx, |d| d.description = v);
+                }
+            }),
+        );
+        this.subs.push(
+            cx.subscribe(&this.checks_input.clone(), |this, _, e: &InputEvent, cx| {
+                if matches!(e, InputEvent::Changed) {
+                    let v = this.checks_input.read(cx).text().to_string();
+                    this.with_draft(cx, |d| d.set_checks_text(&v));
                 }
             }),
         );
@@ -451,6 +499,8 @@ impl Ricochet {
                     saved: req.clone(),
                     draft: req,
                     response: None,
+                    checks: Vec::new(),
+                    captured: Vec::new(),
                     sending: false,
                     last_edit,
                     changed_on_disk: false,
@@ -500,6 +550,8 @@ impl Ricochet {
             saved: req.clone(),
             draft: req,
             response: None,
+            checks: Vec::new(),
+            captured: Vec::new(),
             sending: false,
             last_edit: None,
             changed_on_disk: false,
@@ -525,6 +577,8 @@ impl Ricochet {
             .update(cx, |t, cx| t.set_text(draft.body.clone(), cx));
         self.docs_input
             .update(cx, |t, cx| t.set_text(draft.description.clone(), cx));
+        self.checks_input
+            .update(cx, |t, cx| t.set_text(draft.checks_text(), cx));
         self.rebuild_header_rows(&draft.headers, cx);
         self.rebuild_params(cx);
         self.show_response(cx);
@@ -831,6 +885,7 @@ impl Ricochet {
         });
         let vars = self.current_vars();
         let local = self.workspace.as_ref().map(|w| w.local_dir());
+        let env_name = self.env.clone();
         if let Some(t) = self.active_tab_mut() {
             t.sending = true;
         }
@@ -838,8 +893,27 @@ impl Ricochet {
         let bg = cx.background_executor().clone();
         cx.spawn(async move |this, cx| {
             let req2 = req.clone();
-            let result = bg
-                .spawn(async move { exec::send(&req2, &vars, &exec::SendOptions::default()) })
+            let local2 = local.clone();
+            let (result, checked, saved) = bg
+                .spawn(async move {
+                    let result = exec::send(&req2, &vars, &exec::SendOptions::default());
+                    let (mut checked, mut saved) = (Vec::new(), Vec::new());
+                    if let Ok(resp) = &result {
+                        let (resolved, _) = env::resolve(&req2, &vars);
+                        checked = checks::evaluate_all(&resolved.expects, resp);
+                        saved = checks::captures(&req2.sets, resp);
+                        let ok: Vec<(String, String)> = saved
+                            .iter()
+                            .filter_map(|(k, v): &(String, Result<String, String>)| {
+                                v.as_ref().ok().map(|v| (k.clone(), v.clone()))
+                            })
+                            .collect();
+                        if let Some(dir) = &local2 {
+                            let _ = checks::store_saved(dir, env_name.as_deref(), &ok);
+                        }
+                    }
+                    (result, checked, saved)
+                })
                 .await;
             let entry = history::Entry {
                 at: chrono_now(),
@@ -858,6 +932,8 @@ impl Ricochet {
                 if let Some(t) = this.tabs.iter_mut().find(|t| t.id == tab_id) {
                     t.sending = false;
                     t.response = Some(result.map_err(|e| e.to_string()));
+                    t.checks = checked;
+                    t.captured = saved;
                 }
                 if this.active_tab().map(|t| t.id) == Some(tab_id) {
                     this.show_response(cx);
@@ -870,7 +946,8 @@ impl Ricochet {
     }
 
     fn show_response(&mut self, cx: &mut Context<Self>) {
-        let (body, curl_text) = match self.active_tab() {
+        let lang = self.code_lang;
+        let (body, code_text) = match self.active_tab() {
             Some(t) => {
                 let body = match &t.response {
                     Some(Ok(r)) => r.pretty_body(),
@@ -878,12 +955,279 @@ impl Ricochet {
                 };
                 let vars = self.current_vars();
                 let (resolved, _) = env::resolve(&t.draft, &vars);
-                (body, curl::to_curl(&resolved))
+                (body, snippets::generate(&resolved, lang))
             }
             None => (String::new(), String::new()),
         };
         self.response_view.update(cx, |v, cx| v.set_text(body, cx));
-        self.curl_view.update(cx, |v, cx| v.set_text(curl_text, cx));
+        self.code_view.update(cx, |v, cx| v.set_text(code_text, cx));
+    }
+
+    /// Add a line to the active request's checks (from the examples under the editor).
+    pub fn add_check_line(&mut self, line: &str, cx: &mut Context<Self>) {
+        let mut text = self.checks_input.read(cx).text().to_string();
+        if !text.is_empty() && !text.ends_with('\n') {
+            text.push('\n');
+        }
+        text.push_str(line);
+        self.checks_input
+            .update(cx, |t, cx| t.set_text(text.clone(), cx));
+        self.with_draft(cx, |d| d.set_checks_text(&text));
+    }
+
+    pub fn set_code_lang(&mut self, lang: Lang, cx: &mut Context<Self>) {
+        self.code_lang = lang;
+        self.show_response(cx);
+        cx.notify();
+    }
+
+    /// Values saved from responses for the current environment.
+    pub fn saved_values(&self) -> Vec<(String, String)> {
+        let Some(ws) = &self.workspace else {
+            return Vec::new();
+        };
+        let mut v: Vec<(String, String)> = checks::load_saved(&ws.local_dir(), self.env.as_deref())
+            .into_iter()
+            .collect();
+        v.sort();
+        v
+    }
+
+    pub fn clear_saved_values(&mut self, cx: &mut Context<Self>) {
+        let Some(ws) = &self.workspace else { return };
+        match checks::clear_saved(&ws.local_dir(), self.env.as_deref()) {
+            Ok(()) => self.toast("Cleared saved values", ToastKind::Success, cx),
+            Err(e) => self.toast(format!("Couldn't clear them: {e}"), ToastKind::Error, cx),
+        }
+        self.show_response(cx);
+        cx.notify();
+    }
+
+    // ----- runner -----
+
+    /// Send every request in `folder` (the whole workspace if `None`) in order.
+    pub fn run_folder(&mut self, folder: Option<PathBuf>, cx: &mut Context<Self>) {
+        let Some(ws) = self.workspace.clone() else {
+            return;
+        };
+        let paths = runner::requests_in(&ws, folder.as_deref());
+        if paths.is_empty() {
+            self.toast("There are no requests to run there", ToastKind::Info, cx);
+            return;
+        }
+        let title = match &folder {
+            Some(f) => f
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_else(|| "Folder".into()),
+            None => ws.config.name.clone(),
+        };
+        let run_id = self.next_run_id;
+        self.next_run_id += 1;
+        self.menu = None;
+        self.dialog_subs.clear();
+        self.dialog = Some(Dialog::Runner(RunnerView {
+            title,
+            folder: folder.clone(),
+            total: paths.len(),
+            items: Vec::new(),
+            running: true,
+            run_id,
+        }));
+        cx.notify();
+        let env_name = self.env.clone();
+        let bg = cx.background_executor().clone();
+        cx.spawn(async move |this, cx| {
+            for p in paths {
+                let ws2 = ws.clone();
+                let env2 = env_name.clone();
+                let (item, url) = bg
+                    .spawn(async move {
+                        let url = ws2.load(&p).map(|r| r.url).unwrap_or_default();
+                        let item = runner::run_one(
+                            &ws2,
+                            &p,
+                            env2.as_deref(),
+                            &exec::SendOptions::default(),
+                        );
+                        (item, url)
+                    })
+                    .await;
+                let entry = history::Entry {
+                    at: chrono_now(),
+                    method: item.method.clone(),
+                    url,
+                    status: item.response.as_ref().map(|r| r.status),
+                    elapsed_ms: item.response.as_ref().map(|r| r.elapsed_ms),
+                    error: item.error.clone(),
+                    file: Some(ws.relative(&item.path).to_string_lossy().to_string()),
+                };
+                let keep_going = this
+                    .update(cx, |this, cx| {
+                        let Some(Dialog::Runner(v)) = &mut this.dialog else {
+                            return false;
+                        };
+                        if v.run_id != run_id {
+                            return false;
+                        }
+                        v.items.push(item);
+                        let _ = history::append(&ws.local_dir(), &entry);
+                        this.history.push(entry);
+                        cx.notify();
+                        true
+                    })
+                    .unwrap_or(false);
+                if !keep_going {
+                    return;
+                }
+            }
+            this.update(cx, |this, cx| {
+                if let Some(Dialog::Runner(v)) = &mut this.dialog {
+                    if v.run_id == run_id {
+                        v.running = false;
+                    }
+                }
+                this.show_response(cx);
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    pub fn rerun(&mut self, cx: &mut Context<Self>) {
+        if let Some(Dialog::Runner(v)) = &self.dialog {
+            if !v.running {
+                let folder = v.folder.clone();
+                self.run_folder(folder, cx);
+            }
+        }
+    }
+
+    /// Open a request from the runner with its result in the response pane.
+    pub fn open_run_item(&mut self, ix: usize, cx: &mut Context<Self>) {
+        let Some(Dialog::Runner(v)) = &self.dialog else {
+            return;
+        };
+        let Some(item) = v.items.get(ix).cloned() else {
+            return;
+        };
+        self.dialog = None;
+        self.open_request(&item.path, cx);
+        if let Some(t) = self.active_tab_mut() {
+            t.response = Some(match (item.response, item.error) {
+                (Some(r), _) => Ok(r),
+                (None, e) => Err(e.unwrap_or_default()),
+            });
+            t.checks = item.checks;
+            t.captured = item.saved;
+        }
+        self.resp_tab = if self
+            .active_tab()
+            .map(|t| t.checks.iter().any(|c| !c.passed))
+            .unwrap_or(false)
+        {
+            RespTab::Checks
+        } else {
+            RespTab::Body
+        };
+        self.show_response(cx);
+        cx.notify();
+    }
+
+    // ----- import -----
+
+    pub fn show_import(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.workspace.is_none() {
+            self.toast("Open a workspace first", ToastKind::Error, cx);
+            return;
+        }
+        let i = input(cx, |t| {
+            t.mono()
+                .placeholder("/path/to/collection.json or openapi.yaml")
+        });
+        self.open_dialog(
+            Dialog::Import {
+                input: i,
+                error: None,
+            },
+            window,
+            cx,
+        );
+    }
+
+    pub fn browse_import_file(&mut self, cx: &mut Context<Self>) {
+        let rx = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some("Import".into()),
+        });
+        cx.spawn(async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = rx.await {
+                if let Some(p) = paths.into_iter().next() {
+                    this.update(cx, |this, cx| {
+                        if let Some(Dialog::Import { input, .. }) = &this.dialog {
+                            let text = p.to_string_lossy().to_string();
+                            input.update(cx, |t, cx| t.set_text(text, cx));
+                        }
+                        this.confirm_dialog(cx);
+                    })
+                    .ok();
+                }
+            }
+        })
+        .detach();
+    }
+
+    fn import_file(&mut self, path: &Path, cx: &mut Context<Self>) -> Result<(), String> {
+        let Some(ws) = self.workspace.clone() else {
+            return Err("Open a workspace first".into());
+        };
+        let imported = import::parse_file(path).map_err(|e| format!("{e:#}"))?;
+        let applied = import::apply(&ws, &imported, None).map_err(|e| format!("{e:#}"))?;
+        self.reload_tree(cx);
+        if !applied.folder.as_os_str().is_empty() {
+            let mut p = ws.root.join(&applied.folder);
+            self.expanded.insert(p.clone());
+            // Open the sub-folders too, so the new requests are in view.
+            for f in &applied.files {
+                p = f.parent().map(Path::to_path_buf).unwrap_or_default();
+                while p.starts_with(&ws.root) && p != ws.root {
+                    self.expanded.insert(p.clone());
+                    if !p.pop() {
+                        break;
+                    }
+                }
+            }
+        }
+        if let Some(first) = applied.files.first() {
+            self.open_request(first, cx);
+            self.req_tab = ReqTab::Params;
+        }
+        let n = applied.files.len();
+        let mut msg = format!(
+            "Imported {n} request{} ({})",
+            if n == 1 { "" } else { "s" },
+            imported.kind
+        );
+        if !applied.environments.is_empty() {
+            let names: Vec<String> = applied
+                .environments
+                .iter()
+                .map(|e| {
+                    if e == "global" {
+                        "all environments".to_string()
+                    } else {
+                        e.clone()
+                    }
+                })
+                .collect();
+            msg.push_str(&format!(" and added variables to {}", names.join(", ")));
+        }
+        self.toast(msg, ToastKind::Success, cx);
+        self.refresh_sync(false, cx);
+        Ok(())
     }
 
     pub fn refresh_curl(&mut self, cx: &mut Context<Self>) {
@@ -1081,6 +1425,7 @@ impl Ricochet {
         self.dialog_subs.clear();
         let focus = match &d {
             Dialog::ImportCurl { input, .. }
+            | Dialog::Import { input, .. }
             | Dialog::OpenFolder { input, .. }
             | Dialog::NewFolder { input, .. } => Some(input.clone()),
             Dialog::NewWorkspace { name, .. } => Some(name.clone()),
@@ -1324,6 +1669,24 @@ impl Ricochet {
             d @ Dialog::Environment { .. } => {
                 self.dialog = Some(d);
                 self.save_environment(cx);
+            }
+            Dialog::Import { input, .. } => {
+                let p = PathBuf::from(expand_home(input.read(cx).text().trim()));
+                let result = if p.as_os_str().is_empty() {
+                    Err("Choose a Postman collection or an OpenAPI file".to_string())
+                } else {
+                    self.import_file(&p, cx)
+                };
+                if let Err(e) = result {
+                    self.dialog = Some(Dialog::Import {
+                        input,
+                        error: Some(e),
+                    });
+                }
+            }
+            Dialog::Runner(v) => {
+                self.dialog = Some(Dialog::Runner(v));
+                self.rerun(cx);
             }
             Dialog::Shortcuts => {}
         }

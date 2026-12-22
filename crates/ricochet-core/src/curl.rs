@@ -140,6 +140,10 @@ pub fn to_curl(req: &Request) -> String {
     parts.join(" \\\n  ")
 }
 
+pub(crate) fn base64_pub(input: &str) -> String {
+    base64(input)
+}
+
 fn base64(input: &str) -> String {
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let b = input.as_bytes();

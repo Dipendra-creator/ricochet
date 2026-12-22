@@ -136,6 +136,8 @@ pub fn resolve(req: &Request, vars: &Vars) -> (Request, Vec<String>) {
             .map(|h| KeyValue::new(fill(&h.key), fill(&h.value)))
             .collect(),
         body: fill(&req.body),
+        expects: req.expects.iter().map(|e| fill(e)).collect(),
+        sets: req.sets.clone(),
     };
     (resolved, missing)
 }

@@ -20,7 +20,7 @@
       <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.250;0.280;0.470;0.500;1" dur="8s" repeatCount="indefinite"/>
     </rect>
     <circle cx="26" cy="30" r="6" fill="#c08cff"/>
-    <text x="42" y="35" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#e8e8ea">Tag v0.1.0</text>
+    <text x="42" y="35" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#e8e8ea">Tag v0.2.0</text>
     <text x="20" y="68" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">or Run workflow by hand</text>
     <text x="20" y="88" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8"></text>
   </g><path d="M583 150 H607" stroke="#34343b" stroke-width="2" marker-end="url(#ar3)"/>

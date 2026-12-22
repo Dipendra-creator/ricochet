@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400">
+  <defs><marker id="ar5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34343b"/></marker></defs>
+  <rect width="1200" height="400" rx="18" fill="#161618"/>
+  <text x="40" y="48" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8e8ea">Bring your collections with you</text>
+  <text x="40" y="72" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a0a0a8">Ricochet turns them into files you own. Existing variable values are never overwritten.</text>
+  
+  <g transform="translate(40 100)">
+    <rect width="330" height="76" rx="12" fill="#202024" stroke="#ff7a1a" stroke-opacity="0.6"/>
+    <rect x="16" y="18" width="40" height="40" rx="9" fill="#ff7a1a" fill-opacity="0.15"/>
+    <g transform="translate(24 26)" fill="none" stroke="#ff7a1a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" transform="scale(1)"/></g>
+    <text x="70" y="34" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e8e8ea">Postman collection</text>
+    <text x="70" y="55" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6c6c75">v2.0 / v2.1 JSON · folders, auth, bodies</text>
+  </g>
+  <path d="M370 138 C 420 138, 420 238, 470 238" stroke="#34343b" stroke-width="2" fill="none"/>
+  <circle r="5" fill="#ff7a1a"><animateMotion dur="4.0s" begin="0.0s" repeatCount="indefinite" path="M370 138 C 420 138, 420 238, 470 238"/></circle>
+  <g transform="translate(40 192)">
+    <rect width="330" height="76" rx="12" fill="#202024" stroke="#f5b942" stroke-opacity="0.6"/>
+    <rect x="16" y="18" width="40" height="40" rx="9" fill="#f5b942" fill-opacity="0.15"/>
+    <g transform="translate(24 26)" fill="none" stroke="#f5b942" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" transform="scale(1)"/></g>
+    <text x="70" y="34" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e8e8ea">Postman environment</text>
+    <text x="70" y="55" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6c6c75">values go to an environment</text>
+  </g>
+  <path d="M370 230 C 420 230, 420 238, 470 238" stroke="#34343b" stroke-width="2" fill="none"/>
+  <circle r="5" fill="#f5b942"><animateMotion dur="4.0s" begin="0.6s" repeatCount="indefinite" path="M370 230 C 420 230, 420 238, 470 238"/></circle>
+  <g transform="translate(40 284)">
+    <rect width="330" height="76" rx="12" fill="#202024" stroke="#58a6ff" stroke-opacity="0.6"/>
+    <rect x="16" y="18" width="40" height="40" rx="9" fill="#58a6ff" fill-opacity="0.15"/>
+    <g transform="translate(24 26)" fill="none" stroke="#58a6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" transform="scale(1)"/></g>
+    <text x="70" y="34" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e8e8ea">OpenAPI 3 / Swagger 2</text>
+    <text x="70" y="55" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6c6c75">JSON or YAML · example bodies</text>
+  </g>
+  <path d="M370 322 C 420 322, 420 238, 470 238" stroke="#34343b" stroke-width="2" fill="none"/>
+  <circle r="5" fill="#58a6ff"><animateMotion dur="4.0s" begin="1.2s" repeatCount="indefinite" path="M370 322 C 420 322, 420 238, 470 238"/></circle>
+  
+  <g transform="translate(470 170)">
+    <rect width="200" height="136" rx="14" fill="#202024" stroke="#c08cff" stroke-opacity="0.7"/>
+    <g transform="translate(78 22) scale(1.8)"><path d="M3.5 4.5 L10 17 L17.5 8.5" fill="none" stroke="#ff7a1a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="6.8" r="2.8" fill="#ff7a1a"/><path d="M5 20.5h10" stroke="#ff7a1a" stroke-width="2" stroke-linecap="round"/></g>
+    <text x="100" y="92" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e8e8ea">Import</text>
+    <text x="100" y="114" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#6c6c75">app · rico import</text>
+  </g>
+  <path d="M670 238 H730" stroke="#34343b" stroke-width="2" marker-end="url(#ar5)"/>
+  
+  <g transform="translate(740 100)">
+    <rect width="420" height="260" rx="14" fill="#202024" stroke="#34343b"/>
+    <text x="24" y="32" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e8e8ea">Plain .http files in your workspace</text>
+    <text x="24" y="62" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#f5b942" opacity="0">petstore/<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.15;0.19;0.95;1" dur="8s" repeatCount="indefinite"/></text><text x="42" y="87" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#f5b942" opacity="0">pets/<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.21;0.25;0.95;1" dur="8s" repeatCount="indefinite"/></text><text x="60" y="112" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#e8e8ea" opacity="0">list-pets.http<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.27;0.31;0.95;1" dur="8s" repeatCount="indefinite"/></text><text x="60" y="137" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#e8e8ea" opacity="0">add-a-pet.http<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.33;0.37;0.95;1" dur="8s" repeatCount="indefinite"/></text><text x="60" y="162" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#e8e8ea" opacity="0">get-a-pet.http<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.39;0.43;0.95;1" dur="8s" repeatCount="indefinite"/></text><text x="42" y="187" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#f5b942" opacity="0">store/<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.45;0.49;0.95;1" dur="8s" repeatCount="indefinite"/></text><text x="60" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#e8e8ea" opacity="0">place-an-order.http<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.51;0.55;0.95;1" dur="8s" repeatCount="indefinite"/></text><text x="24" y="237" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="#c08cff" opacity="0">environments/global.env<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.57;0.61;0.95;1" dur="8s" repeatCount="indefinite"/></text>
+  </g>
+</svg>

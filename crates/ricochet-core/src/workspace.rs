@@ -249,10 +249,12 @@ impl Workspace {
         httpfile::parse(&text, "").variables.into_iter().collect()
     }
 
-    /// Variables for a request: its file's variables, then the environment's on top.
+    /// Variables for a request, later layers winning: its file's `@name = value` lines,
+    /// the environment, then values saved from earlier responses (`# @set`).
     pub fn variables_for(&self, path: Option<&Path>, env: Option<&str>) -> crate::env::Vars {
         let mut vars = path.map(|p| self.file_variables(p)).unwrap_or_default();
         vars.extend(crate::env::load_environment(&self.root, env));
+        vars.extend(crate::checks::load_saved(&self.local_dir(), env));
         vars
     }
 

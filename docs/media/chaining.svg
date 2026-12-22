@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" width="1200" height="470">
+  <defs><marker id="ar4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34343b"/></marker></defs>
+  <rect width="1200" height="470" rx="18" fill="#161618"/>
+  <text x="40" y="48" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8e8ea">Checks and saved values</text>
+  <text x="40" y="72" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a0a0a8">Say what a good response looks like, and pass a value from one response into the next request.</text>
+  
+  <path d="M370 245 H435" stroke="#34343b" stroke-width="2" marker-end="url(#ar4)"/>
+  <path d="M765 328 C 800 328, 800 222, 830 222" stroke="#34343b" stroke-width="2" fill="none" marker-end="url(#ar4)"/>
+  <circle r="7" fill="#ff7a1a" opacity="0">
+    <animateMotion dur="10s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.5;0.72;1" calcMode="linear" path="M370 245 H435 M600 328 H765 C 800 328, 800 222, 848 222"/>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.49;0.5;0.72;0.74;1" dur="10s" repeatCount="indefinite"/>
+  </circle>
+  
+  <g transform="translate(40 100)">
+    <rect width="330" height="270" rx="14" fill="#202024" stroke="#34343b"/>
+    <text x="18" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#f5b942">POST</text>
+    <text x="58" y="32" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e8e8ea">Get access token</text>
+    <text x="18" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#6c6c75">{{baseUrl}}/oauth/token</text>
+    <line x1="18" x2="312" y1="72" y2="72" stroke="#34343b"/>
+    <rect x="18" y="88" width="78" height="22" rx="5" fill="#3ccf8e" fill-opacity="0.16"/>
+    <text x="57" y="103" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" fill="#3ccf8e">200 OK</text>
+    <text x="108" y="103" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5" fill="#6c6c75">42 ms · 141 B</text>
+    <rect x="14" y="135" width="300" height="21" rx="4" fill="#ff7a1a" fill-opacity="0">
+      <animate attributeName="fill-opacity" values="0;0;0.16;0.16;0" keyTimes="0;0.45;0.5;0.8;1" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <text x="18" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#a0a0a8" xml:space="preserve">{</text><text x="18" y="170" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" xml:space="preserve"><tspan fill="#8cc8ff">  "access_token"</tspan><tspan fill="#a0a0a8">:</tspan><tspan fill="#a8dc8a"> "eyJhbGci…",</tspan></text><text x="18" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" xml:space="preserve"><tspan fill="#8cc8ff">  "token_type"</tspan><tspan fill="#a0a0a8">:</tspan><tspan fill="#a8dc8a"> "Bearer",</tspan></text><text x="18" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" xml:space="preserve"><tspan fill="#8cc8ff">  "expires_in"</tspan><tspan fill="#a0a0a8">:</tspan><tspan fill="#f5b46b"> 3600</tspan></text><text x="18" y="230" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#a0a0a8" xml:space="preserve">}</text>
+  </g>
+  
+  <g transform="translate(435 100)">
+    <rect width="330" height="270" rx="14" fill="#202024" stroke="#34343b"/>
+    <text x="18" y="32" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e8e8ea">Checks</text>
+    <text x="18" y="54" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6c6c75">run after every send, in the app and in rico</text>
+    
+    <g transform="translate(18 78)">
+      <rect width="294" height="30" rx="7" fill="#2a2a2f"/>
+      <circle cx="16" cy="15" r="8" fill="#3ccf8e" fill-opacity="0.18" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.08;0.11;0.95;1" dur="10s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M12 15.5l3 3 5-6" fill="none" stroke="#3ccf8e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.08;0.11;0.95;1" dur="10s" repeatCount="indefinite"/>
+      </path>
+      <text x="34" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e8e8ea">status == 200</text>
+    </g>
+    <g transform="translate(18 118)">
+      <rect width="294" height="30" rx="7" fill="#2a2a2f"/>
+      <circle cx="16" cy="15" r="8" fill="#3ccf8e" fill-opacity="0.18" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.21;0.95;1" dur="10s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M12 15.5l3 3 5-6" fill="none" stroke="#3ccf8e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.18;0.21;0.95;1" dur="10s" repeatCount="indefinite"/>
+      </path>
+      <text x="34" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e8e8ea">$.token_type == Bearer</text>
+    </g>
+    <g transform="translate(18 158)">
+      <rect width="294" height="30" rx="7" fill="#2a2a2f"/>
+      <circle cx="16" cy="15" r="8" fill="#3ccf8e" fill-opacity="0.18" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.28;0.31;0.95;1" dur="10s" repeatCount="indefinite"/>
+      </circle>
+      <path d="M12 15.5l3 3 5-6" fill="none" stroke="#3ccf8e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.28;0.31;0.95;1" dur="10s" repeatCount="indefinite"/>
+      </path>
+      <text x="34" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e8e8ea">$.expires_in &gt; 0</text>
+    </g>
+    <g transform="translate(18 206)">
+      <rect width="294" height="44" rx="8" fill="#ff7a1a" fill-opacity="0.10" stroke="#ff7a1a" stroke-opacity="0.5"/>
+      <text x="14" y="27" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e8e8ea" xml:space="preserve"><tspan fill="#ff7a1a">set</tspan> token = $.access_token</text>
+    </g>
+  </g>
+  
+  <g transform="translate(830 100)">
+    <rect width="330" height="270" rx="14" fill="#202024" stroke="#34343b"/>
+    <text x="18" y="32" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="700" fill="#f5b942">POST</text>
+    <text x="58" y="32" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#e8e8ea">Create payment</text>
+    <text x="18" y="56" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#6c6c75">{{baseUrl}}/v1/payments</text>
+    <line x1="18" x2="312" y1="72" y2="72" stroke="#34343b"/>
+    <text x="18" y="100" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#8cc8ff">Authorization:</text>
+    <text x="18" y="122" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#e8e8ea" xml:space="preserve">Bearer <tspan fill="#ff7a1a">{{token}}</tspan></text>
+    <text x="18" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#3ccf8e" opacity="0" xml:space="preserve">→ Bearer eyJhbGci…
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.72;0.76;0.95;1" dur="10s" repeatCount="indefinite"/>
+    </text>
+    <text x="18" y="186" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#a0a0a8">status == 201</text>
+    <text x="18" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#a0a0a8">$.status == succeeded</text>
+    <text x="18" y="226" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" xml:space="preserve"><tspan fill="#ff7a1a">set</tspan><tspan fill="#a0a0a8"> paymentId = $.id</tspan></text>
+    <rect x="18" y="238" width="0" height="4" rx="2" fill="#ff7a1a"/>
+  </g>
+  
+  <text x="40" y="420" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#a0a0a8">Checks live in the .http file as <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#e8e8ea"># @expect</tspan> and <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#e8e8ea"># @set</tspan> lines, so they're shared with your team like everything else.</text>
+  <text x="40" y="442" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#a0a0a8">Saved values stay on your computer, per environment, and fill in <tspan font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#ff7a1a">{{token}}</tspan> for every request after it.</text>
+</svg>

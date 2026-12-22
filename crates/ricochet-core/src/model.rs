@@ -41,6 +41,14 @@ pub struct Request {
     pub url: String,
     pub headers: Vec<KeyValue>,
     pub body: String,
+    /// Checks on the response, one per line, such as `status == 201` or `$.id exists`.
+    /// Written as `# @expect …` lines in the file.
+    #[serde(default)]
+    pub expects: Vec<String>,
+    /// Values to save from the response for later requests, such as `token = $.access_token`.
+    /// Written as `# @set …` lines in the file.
+    #[serde(default)]
+    pub sets: Vec<(String, String)>,
 }
 
 impl Default for Request {
@@ -52,6 +60,8 @@ impl Default for Request {
             url: String::new(),
             headers: Vec::new(),
             body: String::new(),
+            expects: Vec::new(),
+            sets: Vec::new(),
         }
     }
 }
@@ -74,6 +84,41 @@ impl Request {
     pub fn with_body(mut self, body: impl Into<String>) -> Self {
         self.body = body.into();
         self
+    }
+
+    pub fn expect(mut self, check: impl Into<String>) -> Self {
+        self.expects.push(check.into());
+        self
+    }
+
+    pub fn set(mut self, name: impl Into<String>, from: impl Into<String>) -> Self {
+        self.sets.push((name.into(), from.into()));
+        self
+    }
+
+    /// Checks and saved values as editable lines: checks as written, saved values as `set name = from`.
+    pub fn checks_text(&self) -> String {
+        let mut lines: Vec<String> = self.expects.clone();
+        lines.extend(self.sets.iter().map(|(n, f)| format!("set {n} = {f}")));
+        lines.join("\n")
+    }
+
+    /// The reverse of [`Request::checks_text`]. Blank lines and `#` comments are skipped.
+    pub fn set_checks_text(&mut self, text: &str) {
+        self.expects.clear();
+        self.sets.clear();
+        for line in text
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        {
+            match line.strip_prefix("set ").and_then(|r| r.split_once('=')) {
+                Some((n, f)) if !n.trim().is_empty() && !n.trim().contains(' ') => {
+                    self.sets.push((n.trim().to_string(), f.trim().to_string()))
+                }
+                _ => self.expects.push(line.to_string()),
+            }
+        }
     }
 
     /// First enabled header with this name, case-insensitive.

@@ -71,6 +71,8 @@ pub fn parse(text: &str, fallback_name: &str) -> HttpFile {
     for (sep_title, lines) in blocks {
         let mut name = sep_title;
         let mut description: Vec<String> = Vec::new();
+        let mut pending_expects: Vec<String> = Vec::new();
+        let mut pending_sets: Vec<(String, String)> = Vec::new();
         let mut request: Option<Request> = None;
         let mut in_body = false;
         let mut body: Vec<&str> = Vec::new();
@@ -90,6 +92,12 @@ pub fn parse(text: &str, fallback_name: &str) -> HttpFile {
                             name = Some(n.trim().to_string());
                         } else if let Some(d) = c.strip_prefix("@description") {
                             description.push(d.trim().to_string());
+                        } else if let Some(e) = c.strip_prefix("@expect") {
+                            pending_expects.push(e.trim().to_string());
+                        } else if let Some(st) = c.strip_prefix("@set") {
+                            if let Some((n, f)) = st.split_once('=') {
+                                pending_sets.push((n.trim().to_string(), f.trim().to_string()));
+                            }
                         }
                         continue;
                     }
@@ -115,11 +123,9 @@ pub fn parse(text: &str, fallback_name: &str) -> HttpFile {
                         };
                         request = Some(Request {
                             name: String::new(),
-                            description: String::new(),
                             method,
                             url: url.to_string(),
-                            headers: Vec::new(),
-                            body: String::new(),
+                            ..Default::default()
                         });
                     }
                 }
@@ -133,6 +139,12 @@ pub fn parse(text: &str, fallback_name: &str) -> HttpFile {
                         if let Some(h) = c.strip_prefix("@off") {
                             if let Some((k, v)) = h.trim().split_once(':') {
                                 req.headers.push(KeyValue::disabled(k.trim(), v.trim()));
+                            }
+                        } else if let Some(e) = c.strip_prefix("@expect") {
+                            req.expects.push(e.trim().to_string());
+                        } else if let Some(st) = c.strip_prefix("@set") {
+                            if let Some((n, f)) = st.split_once('=') {
+                                req.sets.push((n.trim().to_string(), f.trim().to_string()));
                             }
                         }
                         continue;
@@ -155,6 +167,10 @@ pub fn parse(text: &str, fallback_name: &str) -> HttpFile {
             }
             req.body = body.join("\n");
             req.description = description.join("\n");
+            pending_expects.append(&mut req.expects);
+            req.expects = pending_expects;
+            pending_sets.append(&mut req.sets);
+            req.sets = pending_sets;
             req.name = name.unwrap_or_else(|| {
                 if total_blocks > 1 {
                     format!("{fallback_name} {}", file.requests.len() + 1)
@@ -174,6 +190,12 @@ pub fn serialize(req: &Request) -> String {
     out.push_str(&format!("# @name {}\n", req.name.trim()));
     for line in req.description.lines().filter(|l| !l.trim().is_empty()) {
         out.push_str(&format!("# @description {}\n", line.trim()));
+    }
+    for e in req.expects.iter().filter(|e| !e.trim().is_empty()) {
+        out.push_str(&format!("# @expect {}\n", e.trim()));
+    }
+    for (n, f) in &req.sets {
+        out.push_str(&format!("# @set {} = {}\n", n.trim(), f.trim()));
     }
     out.push_str(&format!("{} {}\n", req.method.trim(), req.url.trim()));
     for h in &req.headers {
@@ -225,7 +247,12 @@ mod tests {
         let mut req = req;
         req.headers.push(KeyValue::disabled("X-Debug", "1"));
         req.description = "Makes a user".into();
+        req.expects = vec!["status == 201".into(), "$.id exists".into()];
+        req.sets = vec![("userId".into(), "$.id".into())];
         let text = serialize(&req);
+        assert!(
+            text.contains("# @expect status == 201\n# @expect $.id exists\n# @set userId = $.id\n")
+        );
         let parsed = parse(&text, "file");
         assert_eq!(parsed.requests, vec![req]);
     }

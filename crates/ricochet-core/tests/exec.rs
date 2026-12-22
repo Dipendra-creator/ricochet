@@ -128,3 +128,50 @@ fn connection_refused_is_friendly() {
     .unwrap_err();
     assert!(err.to_string().contains("refused"), "{err}");
 }
+
+#[test]
+fn runner_checks_and_passes_saved_values_along() {
+    use ricochet_core::{runner, Workspace};
+    let base = serve();
+    let d = tempfile::tempdir().unwrap();
+    let ws = Workspace::create(d.path(), "run", false).unwrap();
+    std::fs::create_dir_all(d.path().join("environments")).unwrap();
+    std::fs::write(
+        d.path().join("environments/dev.env"),
+        format!("baseUrl={base}\n"),
+    )
+    .unwrap();
+    // 1: "log in" and save a value from the response.
+    ws.create_request(
+        std::path::Path::new("flow"),
+        &Request::new("A login", "POST", "{{baseUrl}}/login")
+            .with_body("secret")
+            .expect("status == 200")
+            .expect("$.method == POST")
+            .set("who", "$.body"),
+    )
+    .unwrap();
+    // 2: use it, and one check that fails on purpose.
+    ws.create_request(
+        std::path::Path::new("flow"),
+        &Request::new("B use it", "GET", "{{baseUrl}}/me?who={{who}}")
+            .expect("$.path contains who=secret")
+            .expect("status == 201"),
+    )
+    .unwrap();
+    let paths = runner::requests_in(&ws, Some(&d.path().join("flow")));
+    let mut seen = 0;
+    let summary = runner::run(&ws, &paths, Some("dev"), &SendOptions::default(), |_| {
+        seen += 1
+    });
+    assert_eq!(seen, 2);
+    assert!(summary.items[0].passed(), "{:?}", summary.items[0].checks);
+    assert_eq!(summary.items[0].saved[0].1, Ok("secret".to_string()));
+    let b = &summary.items[1];
+    assert!(b.checks[0].passed, "{:?}", b.checks);
+    assert!(!b.checks[1].passed);
+    assert_eq!(summary.passed(), 1);
+    assert_eq!(summary.failed(), 1);
+    // The saved value is still there for the next run, and for the app.
+    assert_eq!(ws.variables_for(None, Some("dev"))["who"], "secret");
+}

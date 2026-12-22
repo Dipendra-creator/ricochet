@@ -46,6 +46,8 @@ pub fn svg_for(name: &str) -> Option<String> {
         "import" => r#"<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>"#,
         "link" => r#"<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>"#,
         "lock" => r#"<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>"#,
+        "play" => r#"<path d="M7 4.5v15l12-7.5z"/>"#,
+        "code" => r#"<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/>"#,
         "zap" => r#"<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>"#,
         _ => return None,
     };
