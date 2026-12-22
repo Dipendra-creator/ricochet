@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" width="1200" height="250">
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34343b"/></marker></defs>
+  <rect width="1200" height="250" rx="18" fill="#161618"/>
+  <text x="40" y="48" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8e8ea">From commit to download</text>
+  <text x="40" y="72" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a0a0a8">GitHub Actions checks every push and pull request, and builds the downloads for each release.</text>
+  
+  <g transform="translate(40 95)">
+    <rect width="255" height="110" rx="13" fill="#202024" stroke="#34343b"/>
+    <rect width="255" height="110" rx="13" fill="#58a6ff" fill-opacity="0.09" stroke="#58a6ff" stroke-width="1.5" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.001;0.030;0.220;0.250;1" dur="8s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="26" cy="30" r="6" fill="#58a6ff"/>
+    <text x="42" y="35" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#e8e8ea">Push or PR</text>
+    <text x="20" y="68" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">CI: fmt · clippy · tests</text>
+    <text x="20" y="88" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">on macOS, Windows, Linux</text>
+  </g><path d="M298 150 H322" stroke="#34343b" stroke-width="2" marker-end="url(#ar3)"/>
+  <g transform="translate(325 95)">
+    <rect width="255" height="110" rx="13" fill="#202024" stroke="#34343b"/>
+    <rect width="255" height="110" rx="13" fill="#c08cff" fill-opacity="0.09" stroke="#c08cff" stroke-width="1.5" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.250;0.280;0.470;0.500;1" dur="8s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="26" cy="30" r="6" fill="#c08cff"/>
+    <text x="42" y="35" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#e8e8ea">Tag v0.1.0</text>
+    <text x="20" y="68" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">or Run workflow by hand</text>
+    <text x="20" y="88" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8"></text>
+  </g><path d="M583 150 H607" stroke="#34343b" stroke-width="2" marker-end="url(#ar3)"/>
+  <g transform="translate(610 95)">
+    <rect width="255" height="110" rx="13" fill="#202024" stroke="#34343b"/>
+    <rect width="255" height="110" rx="13" fill="#f5b942" fill-opacity="0.09" stroke="#f5b942" stroke-width="1.5" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.500;0.530;0.720;0.750;1" dur="8s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="26" cy="30" r="6" fill="#f5b942"/>
+    <text x="42" y="35" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#e8e8ea">Build</text>
+    <text x="20" y="68" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">4 targets in parallel</text>
+    <text x="20" y="88" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">Apple Silicon · Intel · x64</text>
+  </g><path d="M868 150 H892" stroke="#34343b" stroke-width="2" marker-end="url(#ar3)"/>
+  <g transform="translate(895 95)">
+    <rect width="255" height="110" rx="13" fill="#202024" stroke="#34343b"/>
+    <rect width="255" height="110" rx="13" fill="#3ccf8e" fill-opacity="0.09" stroke="#3ccf8e" stroke-width="1.5" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.750;0.780;0.970;1.000;1" dur="8s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="26" cy="30" r="6" fill="#3ccf8e"/>
+    <text x="42" y="35" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#e8e8ea">Release</text>
+    <text x="20" y="68" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">Ricochet.app zip · .exe zip</text>
+    <text x="20" y="88" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">Linux .tar.gz · rico CLI</text>
+  </g>
+</svg>

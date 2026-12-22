@@ -18,6 +18,7 @@
 
 <p align="center">
   <a href="#install"><b>Install</b></a> ·
+  <a href="#how-it-works"><b>How it works</b></a> ·
   <a href="#team-sharing-through-github"><b>Team sharing</b></a> ·
   <a href="#features"><b>Features</b></a> ·
   <a href="#the-http-file-format"><b>File format</b></a> ·
@@ -42,6 +43,16 @@ Ricochet takes a different route:
 - **Your requests are files.** One request is one small `.http` file. You can read it, diff it, grep it and review it in a pull request.
 - **GitHub is the sync server.** Your team already has one. Ricochet uses the `git` you have installed, with the sign-in you already use.
 - **It's native.** Built in Rust on [GPUI](https://gpui.rs), the GPU-accelerated UI framework behind the Zed editor, like [Dockyard](https://github.com/Dipendra-creator/dockyard) and [RetroHub](https://github.com/Dipendra-creator/retrohub).
+
+## How it works
+
+<p align="center">
+  <img src="docs/media/user-flow.svg" alt="Four steps: open a workspace, send a request, save it as a .http file, share it with your team" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/media/request-flow.svg" alt="Pressing Send: the request file, variables filled in from the environment, the HTTP call, and the formatted response" width="100%">
+</p>
 
 ## Team sharing through GitHub
 
@@ -242,6 +253,13 @@ Pick one from the palette button at the top right. Ember is the default.
 Download the build for your system from [Releases](https://github.com/Dipendra-creator/ricochet/releases/latest).
 Each one has the app (`ricochet`) and the command line (`rico`).
 
+| System | Download |
+| --- | --- |
+| macOS, Apple Silicon (M1 and later) | `Ricochet-macos-arm64.zip` |
+| macOS, Intel | `Ricochet-macos-x64.zip` |
+| Windows 10 and 11 (x64) | `Ricochet-windows-x64.zip` |
+| Linux (x64) | `Ricochet-linux-x64.tar.gz` |
+
 - **macOS:** unzip `Ricochet-macos-*.zip` and move **Ricochet.app** to Applications. The app isn't notarized yet, so the first time, right-click it and choose **Open** (or run `xattr -dr com.apple.quarantine /Applications/Ricochet.app`).
 - **Windows:** unzip and run `ricochet.exe`.
 - **Linux:** extract the `.tar.gz` and run `./ricochet`. It needs Vulkan and either X11 or Wayland.
@@ -266,6 +284,10 @@ $ sudo apt install pkg-config clang libxkbcommon-dev libxkbcommon-x11-dev libway
 
 ## Project layout
 
+<p align="center">
+  <img src="docs/media/architecture.svg" alt="ricochet-app and rico both use ricochet-core, which talks to your API, the files on disk and git" width="100%">
+</p>
+
 | Crate | What it does |
 | --- | --- |
 | [`ricochet-core`](crates/ricochet-core) | The `.http` parser and writer, environments, sending requests, curl import and export, workspaces and Git sync. No UI. |
@@ -273,6 +295,15 @@ $ sudo apt install pkg-config clang libxkbcommon-dev libxkbcommon-x11-dev libway
 | [`ricochet-cli`](crates/ricochet-cli) | `rico`, the command line. |
 
 More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Releases
+
+<p align="center">
+  <img src="docs/media/release-flow.svg" alt="Every push and pull request runs CI on three systems; a version tag builds four downloads and publishes a release" width="100%">
+</p>
+
+- **Every push and pull request** runs formatting, Clippy and the tests on macOS, Windows and Linux ([ci.yml](.github/workflows/ci.yml)).
+- **A version tag** such as `v0.2.0` builds the app and `rico` for Apple Silicon, Intel Macs, Windows and Linux and publishes them as a GitHub release ([release.yml](.github/workflows/release.yml)). You can also start it from the Actions tab with **Run workflow** and a tag name.
 
 ## Roadmap
 
