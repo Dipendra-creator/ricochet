@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 330" width="1280" height="330">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1b1f"/><stop offset="1" stop-color="#121214"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.18" cy="0.35" r="0.55">
+      <stop offset="0" stop-color="#ff7a1a" stop-opacity="0.22"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#ffffff" stroke-opacity="0.035"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="330" rx="20" fill="url(#bg)"/>
+  <rect width="1280" height="330" rx="20" fill="url(#grid)"/>
+  <rect width="1280" height="330" rx="20" fill="url(#glow)"/>
+
+  <!-- Mark: the ball's path bounces off the ground. -->
+  <g transform="translate(70 78)">
+    <rect width="108" height="108" rx="26" fill="#ff7a1a"/>
+    <g transform="translate(14 14) scale(3.35)">
+      <path d="M3.5 4.5 L10 17 L17.5 8.5" fill="none" stroke="#121212" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="40" stroke-dashoffset="40">
+        <animate attributeName="stroke-dashoffset" values="40;0;0;40" keyTimes="0;0.35;0.85;1" dur="4s" repeatCount="indefinite"/>
+      </path>
+      <circle r="2.8" fill="#121212">
+        <animateMotion dur="4s" repeatCount="indefinite" keyPoints="0;1;1;0" keyTimes="0;0.35;0.85;1" calcMode="linear" path="M3.5 4.5 L10 17 L17.5 8.5"/>
+      </circle>
+      <path d="M5 20.5h10" stroke="#121212" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+  <text x="205" y="138" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="64" font-weight="800" fill="#e8e8ea" letter-spacing="-1">Ricochet</text>
+  <text x="208" y="178" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" fill="#a0a0a8">The fast, native API client your team shares through GitHub.</text>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" fill="#a0a0a8">
+    <g transform="translate(208 214)">
+      <rect width="170" height="34" rx="17" fill="#2a2a2f" stroke="#34343b"/>
+      <circle cx="20" cy="17" r="5" fill="#3ccf8e"><animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite"/></circle>
+      <text x="34" y="22">Live team sync</text>
+    </g>
+    <g transform="translate(390 214)">
+      <rect width="180" height="34" rx="17" fill="#2a2a2f" stroke="#34343b"/>
+      <text x="18" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" fill="#ff7a1a">.http</text><text x="66" y="22">plain files</text>
+    </g>
+    <g transform="translate(582 214)">
+      <rect width="186" height="34" rx="17" fill="#2a2a2f" stroke="#34343b"/>
+      <text x="18" y="22">Rust + GPUI, no Electron</text>
+    </g>
+  </g>
+  
+  <g transform="translate(820 70)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0.35" keyTimes="0;0.08;0.8;1" dur="5.2s" begin="0.0s" repeatCount="indefinite"/>
+    <rect width="380" height="38" rx="9" fill="#202024" stroke="#34343b"/>
+    <text x="16" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#3ccf8e">GET</text>
+    <text x="84" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e8e8ea">/v1/customers</text>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.18;0.24;1" dur="5.2s" begin="0.0s" repeatCount="indefinite"/>
+      <rect x="300.8" y="8" width="65.19999999999999" height="22" rx="6" fill="#3ccf8e" fill-opacity="0.16"/>
+      <text x="358" y="24" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#3ccf8e">200 OK</text>
+    </g>
+  </g>
+  <g transform="translate(820 122)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0.35" keyTimes="0;0.08;0.8;1" dur="5.2s" begin="1.3s" repeatCount="indefinite"/>
+    <rect width="380" height="38" rx="9" fill="#202024" stroke="#34343b"/>
+    <text x="16" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#f5b942">POST</text>
+    <text x="84" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e8e8ea">/v1/payments</text>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.18;0.24;1" dur="5.2s" begin="1.3s" repeatCount="indefinite"/>
+      <rect x="259.8" y="8" width="106.19999999999999" height="22" rx="6" fill="#3ccf8e" fill-opacity="0.16"/>
+      <text x="358" y="24" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#3ccf8e">201 Created</text>
+    </g>
+  </g>
+  <g transform="translate(820 174)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0.35" keyTimes="0;0.08;0.8;1" dur="5.2s" begin="2.6s" repeatCount="indefinite"/>
+    <rect width="380" height="38" rx="9" fill="#202024" stroke="#34343b"/>
+    <text x="16" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#58a6ff">PUT</text>
+    <text x="84" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e8e8ea">/v1/plans/pro</text>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.18;0.24;1" dur="5.2s" begin="2.6s" repeatCount="indefinite"/>
+      <rect x="300.8" y="8" width="65.19999999999999" height="22" rx="6" fill="#3ccf8e" fill-opacity="0.16"/>
+      <text x="358" y="24" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#3ccf8e">200 OK</text>
+    </g>
+  </g>
+  <g transform="translate(820 226)" opacity="0">
+    <animate attributeName="opacity" values="0;1;1;0.35" keyTimes="0;0.08;0.8;1" dur="5.2s" begin="3.9s" repeatCount="indefinite"/>
+    <rect width="380" height="38" rx="9" fill="#202024" stroke="#34343b"/>
+    <text x="16" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#ff5c5c">DELETE</text>
+    <text x="84" y="24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e8e8ea">/v1/sessions/7</text>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.18;0.24;1" dur="5.2s" begin="3.9s" repeatCount="indefinite"/>
+      <rect x="325.4" y="8" width="40.599999999999994" height="22" rx="6" fill="#58a6ff" fill-opacity="0.16"/>
+      <text x="358" y="24" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#58a6ff">204</text>
+    </g>
+  </g>
+</svg>

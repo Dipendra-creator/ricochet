@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300">
+  <rect width="1200" height="300" rx="18" fill="#161618"/>
+  <text x="40" y="44" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8e8ea">Shared variables, private secrets</text>
+  <text x="40" y="66" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a0a0a8">Layers stack top to bottom; later ones win. Only the private layer holds real tokens, and Git never sees it.</text>
+  
+  <g transform="translate(40 96)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.000;0.060;0.92;1" dur="7s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="40 82;40 82;40 96;40 96" keyTimes="0;0.000;0.060;1" dur="7s" repeatCount="indefinite"/>
+    <rect width="620" height="50" rx="10" fill="#202024" stroke="#6c6c75" stroke-opacity="0.7"/>
+    <text x="18" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#6c6c75">global.env</text>
+    <text x="18" y="40" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6c6c75">shared</text>
+    <text x="230" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#a0a0a8">appName=acme</text>
+  </g>
+  <g transform="translate(40 158)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.114;0.174;0.92;1" dur="7s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="40 144;40 144;40 158;40 158" keyTimes="0;0.114;0.174;1" dur="7s" repeatCount="indefinite"/>
+    <rect width="620" height="50" rx="10" fill="#202024" stroke="#58a6ff" stroke-opacity="0.7"/>
+    <text x="18" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#58a6ff">dev.env</text>
+    <text x="18" y="40" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6c6c75">shared</text>
+    <text x="230" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#a0a0a8">baseUrl=http://localhost:8080   token=CHANGE_ME</text>
+  </g>
+  <g transform="translate(40 220)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.229;0.289;0.92;1" dur="7s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="40 206;40 206;40 220;40 220" keyTimes="0;0.229;0.289;1" dur="7s" repeatCount="indefinite"/>
+    <rect width="620" height="50" rx="10" fill="#202024" stroke="#ff7a1a" stroke-opacity="0.7"/>
+    <text x="18" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="700" fill="#ff7a1a">dev.local.env</text>
+    <text x="18" y="40" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6c6c75">private, git-ignored</text>
+    <text x="230" y="31" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#a0a0a8">token=sk_test_51…</text>
+  </g>
+  <path d="M680 176 C 740 176, 740 176, 790 176" stroke="#34343b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#34343b"/></marker></defs>
+  <g transform="translate(800 120)" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.36;0.42;0.92;1" dur="7s" repeatCount="indefinite"/>
+    <rect width="360" height="112" rx="12" fill="#202024" stroke="#34343b"/>
+    <text x="18" y="30" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#6c6c75">What gets sent</text>
+    <text x="18" y="60" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e8e8ea"><tspan fill="#f5b942" font-weight="700">GET</tspan> http://localhost:8080/v1/me</text>
+    <text x="18" y="86" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#e8e8ea"><tspan fill="#8cc8ff">Authorization</tspan>: Bearer sk_test_51…</text>
+  </g>
+</svg>

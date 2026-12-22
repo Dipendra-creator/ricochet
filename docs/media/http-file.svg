@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 425" width="1200" height="425">
+  <rect width="1200" height="425" rx="18" fill="#161618"/>
+  <text x="40" y="44" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e8e8ea">One request, one plain file</text>
+  <text x="40" y="66" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#a0a0a8">The same format as VS Code's REST Client and JetBrains' HTTP Client, so the files work there too.</text>
+  <rect x="40" y="82" width="545" height="320" rx="12" fill="#202024" stroke="#34343b"/>
+  <text x="560" y="104" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#6c6c75">payments/create-payment.http</text>
+  <text x="70" y="136" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#6c6c75"># @name </tspan><tspan fill="#e8e8ea">Create payment</tspan></text><text x="70" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#6c6c75"># @description </tspan><tspan fill="#a0a0a8">Charges a customer once</tspan></text><text x="70" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#f5b942">POST </tspan><tspan fill="#ff7a1a">{{baseUrl}}</tspan><tspan fill="#e8e8ea">/v1/payments</tspan></text><text x="70" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#8cc8ff">Content-Type</tspan><tspan fill="#e8e8ea">: application/json</tspan></text><text x="70" y="232" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#8cc8ff">Authorization</tspan><tspan fill="#e8e8ea">: Bearer </tspan><tspan fill="#ff7a1a">{{token}}</tspan></text><text x="70" y="256" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#8cc8ff">Idempotency-Key</tspan><tspan fill="#e8e8ea">: </tspan><tspan fill="#ff7a1a">{{$uuid}}</tspan></text><text x="70" y="280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#e8e8ea"></tspan></text><text x="70" y="304" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#a0a0a8">{</tspan></text><text x="70" y="328" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#8cc8ff">  "amount"</tspan><tspan fill="#a0a0a8">: </tspan><tspan fill="#f5b46b">49900</tspan><tspan fill="#a0a0a8">,</tspan></text><text x="70" y="352" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#8cc8ff">  "customer"</tspan><tspan fill="#a0a0a8">: </tspan><tspan fill="#ff7a1a">"{{customerId}}"</tspan></text><text x="70" y="376" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" xml:space="preserve"><tspan fill="#a0a0a8">}</tspan></text>
+  
+  <rect x="56" y="119" width="512" height="52" rx="6" fill="#c08cff" fill-opacity="0.12" stroke="#c08cff" stroke-opacity="0.6" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.001;0.01;0.240;0.250;1" dur="10s" repeatCount="indefinite"/>
+  </rect>
+  <g transform="translate(660 120)">
+    <rect width="500" height="54" rx="10" fill="#202024" stroke="#34343b"/>
+    <rect width="500" height="54" rx="10" fill="#c08cff" fill-opacity="0.10" stroke="#c08cff" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.001;0.01;0.240;0.250;1" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="26" cy="27" r="6" fill="#c08cff"/>
+    <text x="46" y="24" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e8e8ea">Name and notes</text>
+    <text x="46" y="42" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">Shown in the sidebar and the Notes tab</text>
+  </g>
+  <rect x="56" y="167" width="512" height="28" rx="6" fill="#f5b942" fill-opacity="0.12" stroke="#f5b942" stroke-opacity="0.6" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.250;0.260;0.490;0.500;1" dur="10s" repeatCount="indefinite"/>
+  </rect>
+  <g transform="translate(660 186)">
+    <rect width="500" height="54" rx="10" fill="#202024" stroke="#34343b"/>
+    <rect width="500" height="54" rx="10" fill="#f5b942" fill-opacity="0.10" stroke="#f5b942" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.250;0.260;0.490;0.500;1" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="26" cy="27" r="6" fill="#f5b942"/>
+    <text x="46" y="24" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e8e8ea">Method and URL</text>
+    <text x="46" y="42" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">{{variables}} come from the environment</text>
+  </g>
+  <rect x="56" y="191" width="512" height="76" rx="6" fill="#58a6ff" fill-opacity="0.12" stroke="#58a6ff" stroke-opacity="0.6" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.500;0.510;0.740;0.750;1" dur="10s" repeatCount="indefinite"/>
+  </rect>
+  <g transform="translate(660 252)">
+    <rect width="500" height="54" rx="10" fill="#202024" stroke="#34343b"/>
+    <rect width="500" height="54" rx="10" fill="#58a6ff" fill-opacity="0.10" stroke="#58a6ff" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.500;0.510;0.740;0.750;1" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="26" cy="27" r="6" fill="#58a6ff"/>
+    <text x="46" y="24" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e8e8ea">Headers</text>
+    <text x="46" y="42" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">One per line; # @off keeps one but doesn't send it</text>
+  </g>
+  <rect x="56" y="287" width="512" height="100" rx="6" fill="#3ccf8e" fill-opacity="0.12" stroke="#3ccf8e" stroke-opacity="0.6" opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.750;0.760;0.990;1.000;1" dur="10s" repeatCount="indefinite"/>
+  </rect>
+  <g transform="translate(660 318)">
+    <rect width="500" height="54" rx="10" fill="#202024" stroke="#34343b"/>
+    <rect width="500" height="54" rx="10" fill="#3ccf8e" fill-opacity="0.10" stroke="#3ccf8e" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.750;0.760;0.990;1.000;1" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="26" cy="27" r="6" fill="#3ccf8e"/>
+    <text x="46" y="24" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#e8e8ea">Body</text>
+    <text x="46" y="42" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#a0a0a8">Anything after the blank line, sent as is</text>
+  </g>
+</svg>

@@ -1,0 +1,92 @@
+name: Release
+
+# Push a tag like v0.1.0, or run it by hand with a tag name.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (for example v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  build:
+    name: build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macos-arm64
+            os: macos-14
+            target: aarch64-apple-darwin
+          - name: macos-x64
+            os: macos-14
+            target: x86_64-apple-darwin
+          - name: linux-x64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+          - name: windows-x64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config clang libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libxcb1-dev libx11-xcb-dev libvulkan-dev libfontconfig-dev libfreetype-dev libssl-dev
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }} -p ricochet-app -p ricochet-cli
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: bash scripts/package-macos.sh "${{ matrix.target }}" "${TAG#v}" "dist/Ricochet-${{ matrix.name }}.zip"
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p dist/ricochet
+          cp target/${{ matrix.target }}/release/ricochet target/${{ matrix.target }}/release/rico README.md LICENSE dist/ricochet/
+          tar -C dist -czf dist/Ricochet-${{ matrix.name }}.tar.gz ricochet
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/ricochet | Out-Null
+          Copy-Item target/${{ matrix.target }}/release/ricochet.exe, target/${{ matrix.target }}/release/rico.exe, README.md, LICENSE dist/ricochet/
+          Compress-Archive -Path dist/ricochet/* -DestinationPath dist/Ricochet-${{ matrix.name }}.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ricochet-${{ matrix.name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Ricochet ${{ env.TAG }}
+          generate_release_notes: true
+          files: dist/*
