@@ -106,10 +106,19 @@ pub fn run_one(ws: &Workspace, path: &Path, env: Option<&str>, opts: &SendOption
 }
 
 /// Every request under `folder` (the whole workspace if `None`), in sidebar order.
+/// `folder` can be relative to the workspace or absolute; an absolute path is compared in the
+/// same canonical form as the workspace root (on macOS `/var` is `/private/var`, on Windows `\\?\C:`).
 pub fn requests_in(ws: &Workspace, folder: Option<&Path>) -> Vec<PathBuf> {
+    let folder = folder.map(|f| {
+        if f.is_absolute() {
+            f.canonicalize().unwrap_or_else(|_| f.to_path_buf())
+        } else {
+            ws.root.join(f)
+        }
+    });
     ws.request_paths()
         .into_iter()
-        .filter(|p| folder.map(|f| p.starts_with(f)).unwrap_or(true))
+        .filter(|p| folder.as_ref().map(|f| p.starts_with(f)).unwrap_or(true))
         .collect()
 }
 
