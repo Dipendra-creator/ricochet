@@ -520,8 +520,11 @@ mod tests {
         fetch(&a).unwrap();
         let err = pull(&a).unwrap_err().to_string();
         assert!(err.contains("x.http"), "{err}");
+        // Windows Git may check the file out with CRLF line endings.
         assert_eq!(
-            std::fs::read_to_string(a.join("x.http")).unwrap(),
+            std::fs::read_to_string(a.join("x.http"))
+                .unwrap()
+                .replace("\r\n", "\n"),
             "GET /three\n"
         );
         assert!(!status(&a).has_conflicts());

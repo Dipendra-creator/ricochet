@@ -136,6 +136,14 @@ impl Workspace {
         if !gi.exists() {
             std::fs::write(&gi, "# Ricochet: your private values and local history stay on your machine\n*.local.env\n.ricochet/\n")?;
         }
+        let ga = ws.root.join(".gitattributes");
+        if !ga.exists() {
+            // Same line endings for everyone, so Windows and Mac teammates don't see whole-file diffs.
+            std::fs::write(
+                &ga,
+                "*.http text eol=lf\n*.rest text eol=lf\n*.env text eol=lf\nricochet.toml text eol=lf\n",
+            )?;
+        }
         if with_examples {
             ws.write_examples()?;
         }
