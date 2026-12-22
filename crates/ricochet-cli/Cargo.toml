@@ -1,0 +1,15 @@
+[package]
+name = "ricochet-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ricochet command line: run .http requests from the terminal or CI"
+
+[[bin]]
+name = "rico"
+path = "src/main.rs"
+
+[dependencies]
+ricochet-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
