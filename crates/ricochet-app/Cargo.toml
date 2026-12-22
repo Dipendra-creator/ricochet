@@ -1,0 +1,20 @@
+[package]
+name = "ricochet-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Ricochet desktop app: a fast, native API client built with GPUI"
+
+[[bin]]
+name = "ricochet"
+path = "src/main.rs"
+
+[dependencies]
+ricochet-core.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+gpui = { version = "0.2.2", features = ["runtime_shaders"] }
+unicode-segmentation = "1"
+log = "0.4"
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
