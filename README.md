@@ -8,6 +8,7 @@
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-555?style=flat-square">
   <img alt="Built with Rust" src="https://img.shields.io/badge/built%20with-Rust%20%2B%20GPUI-dea584?style=flat-square">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"></a>
+  <a href="https://3450714448737.gumroad.com/l/ognukp"><img alt="Get it on Gumroad" src="https://img.shields.io/badge/get%20it%20on-Gumroad-ff90e8?style=flat-square&logo=gumroad&logoColor=white"></a>
 </p>
 
 <p align="center">
